@@ -40,13 +40,13 @@ export function detectUploadedCsvType(text: string, fileName = ""): SheetKey | "
 	return "";
 }
 
-/** Check that an uploaded CSV has the columns its type needs. */
-export function uploadedCsvLooksValid(text: string, sheetKey: SheetKey): boolean {
-	if (!text.trim()) return false;
-	const header = text.split(/\r?\n/, 1)[0].replace(/^﻿/, "").toLowerCase();
+/** The columns an uploaded CSV needs for its type but doesn't have. Empty means it's fine. */
+export function missingColumns(text: string, sheetKey: SheetKey): string[] {
+	const header = text.split(/\r?\n/).find(line => line.trim())?.replace(/^\uFEFF/, "").toLowerCase() ?? "";
 	if (sheetKey === "periodText") {
 		const columns = parseCsvRow(header);
-		return /^code$/i.test(columns[0] ?? "") && /^text(?:\s|$)/i.test(columns[1] ?? "");
+		const isValid = /^code$/i.test(columns[0] ?? "") && /^text(?:\s|$)/i.test(columns[1] ?? "");
+		return isValid ? [] : requiredHeaders.periodText;
 	}
-	return requiredHeaders[sheetKey].every(value => header.includes(value));
+	return requiredHeaders[sheetKey].filter(value => !header.includes(value));
 }

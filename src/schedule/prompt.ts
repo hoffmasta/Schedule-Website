@@ -83,7 +83,8 @@ export function getTodayPeriods(): { start: number; end: number }[] {
 export function showPrompt(before: string, middle: string, after: string): void {
 	const dayType = calendar.specialDayType(getScheduleNow(), isSpanish());
 	const displayedAfter = periods.length > 0 && dayType ? `${after} (${dayType})` : after;
-	if (promptElement.innerText !== middle) promptElement.innerText = middle;
+	// Not innerText: that reads as "" while the page is still hidden, which left "Loading..." up when there's no school.
+	if (promptElement.textContent !== middle) promptElement.textContent = middle;
 	if (promptElement.dataset.before !== before) promptElement.dataset.before = before;
 	if (promptElement.dataset.after !== displayedAfter) promptElement.dataset.after = displayedAfter;
 }

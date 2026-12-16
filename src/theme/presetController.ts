@@ -8,6 +8,7 @@ import {
 	updateTodoAccentColor, updateTodoColor
 } from "./appearance.ts";
 import { goatEdit, massive, playBackgroundVideo, playLoopingAudio, snowfall, stopBackgroundVideo, tales, type StopEffect } from "./effects.ts";
+import { isModeOn } from "./mediaConfig.ts";
 import { presets } from "./presets.ts";
 
 const presetSelect = byId<HTMLSelectElement>("presets");
@@ -59,7 +60,7 @@ async function startPresetEffect(name: string): Promise<void> {
 	const token = ++presetStartToken;
 	stopCurrentEffect();
 	stopBackgroundVideo();
-	const start = specialThemes[name];
+	const start = isModeOn(name) ? specialThemes[name] : undefined;
 	if (!start) return;
 	await firstClick();
 	if (token !== presetStartToken) return;
@@ -71,7 +72,7 @@ async function changeFX(): Promise<void> {
 	const token = ++fxStartToken;
 	localStorage.setItem("fx", fx);
 	stopCurrentEffect();
-	const start = specialThemes[fx];
+	const start = isModeOn(fx) ? specialThemes[fx] : undefined;
 	if (!start) return;
 	await firstClick();
 	if (token !== fxStartToken || fxSelect.value !== fx || fx === "None") return;
@@ -153,6 +154,7 @@ export function applyPreset(name: string): void {
 
 /** Switch to a preset: its look plus any music/video/animation. */
 export function usePreset(name: string): void {
+	if (!(name in presets)) return;
 	try {
 		selectedPreset = Object.keys(presets).indexOf(name);
 		presetSelect.value = name;
@@ -166,13 +168,33 @@ export function usePreset(name: string): void {
 
 /** Add an imported theme to the Presets dropdown. */
 export function addPresetOption(name: string): void {
+	if (Array.from(presetSelect.options).some(option => option.value === name)) return;
 	const option = document.createElement("option");
 	option.className = "optionSettings Mason";
 	option.textContent = name;
 	presetSelect.appendChild(option);
 }
 
+/** Take out the presets and FX that MediaConfig.csv turns off. */
+function removeBlockedModes(): void {
+	const saved = localStorage.getItem("preset") ?? "";
+	const preset = presets[saved];
+	if (!isModeOn(saved) && preset) {
+		localStorage.setItem("preset", "None");
+		// Presets save their picture as the background, so it would stay behind.
+		if (preset.bi && localStorage.getItem("bgImage") === preset.bi) {
+			localStorage.setItem("bgImage", "");
+			hideBackgroundImage();
+		}
+	}
+	for (const name of Object.keys(presets)) if (!isModeOn(name)) delete presets[name];
+	for (const select of [presetSelect, fxSelect]) {
+		for (const option of Array.from(select.options)) if (!isModeOn(option.value)) option.remove();
+	}
+}
+
 export function initPresets(): void {
+	removeBlockedModes();
 	presetSelect.addEventListener("change", () => {
 		const name = presetSelect.value;
 		localStorage.setItem("preset", name);

@@ -305,24 +305,13 @@
       -webkit-user-drag: none;
   }
   
-  .navbar {
-      height: 50px;
-      width: 100%;
-  }
-  
   #navbarspace {
-      position: absolute;
       background-color: var(--navbar);
       filter: brightness(1.111);
-      transform: scaleY(1.25);
-      height: 51px;
   }
   
   #navbar {
       box-sizing: border-box;
-      position: absolute;
-      top: 0px;
-      left: 0px;
       backdrop-filter: blur(4px) brightness(0.9);
       -webkit-backdrop-filter: blur(4px) brightness(0.9);
       display: flex;
@@ -332,8 +321,6 @@
       align-content: center;
       color: var(--color);
       font-variation-settings: "FILL" 1;
-      height: 56px !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
   
   #navbar a {
@@ -350,9 +337,9 @@
   }
   #allsun {
       position: static;
-      width: 34px;
-      height: 34px;
-      margin-left: auto;
+      flex: none;
+      width: calc(var(--navbar-size) * 0.61);
+      height: calc(var(--navbar-size) * 0.61);
       transform-origin: center;
       transition: transform 400ms ease;
   }

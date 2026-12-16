@@ -35,8 +35,8 @@ function getCustomCsvText(key: SheetKey): string | null {
 	return value && value.trim() ? value : null;
 }
 
-async function fetchLocalCsv(key: SheetKey): Promise<string> {
-	const path = SHEETS[key].localPath;
+/** A CSV from public/, or "" if it can't be loaded. */
+export async function fetchLocalCsv(path: string): Promise<string> {
 	try {
 		// Bust the HTTP cache so updated CSVs aren't served stale on repeat visits.
 		const response = await fetch(`${asset(path)}?cacheBust=${Date.now()}`, { cache: "no-store" });
@@ -58,13 +58,13 @@ export async function loadAllSheets(): Promise<SheetTexts> {
 			const cached = sessionStorage.getItem(googleCacheKey(key));
 			if (cached) return [key, cached] as const;
 		}
-		return [key, await fetchLocalCsv(key)] as const;
+		return [key, await fetchLocalCsv(SHEETS[key].localPath)] as const;
 	}));
 	return Object.fromEntries(entries) as SheetTexts;
 }
 
-async function fetchGoogleSheet(key: SheetKey): Promise<string> {
-	const sheetName = SHEETS[key].sheetName;
+/** One tab of the Google Sheet as CSV. The tab has to be allowed in AppsScript/GetDataForGoogleSheets.gs. */
+export async function fetchGoogleSheet(sheetName: string): Promise<string> {
 	const url = new URL(GOOGLE_ENDPOINT);
 	url.searchParams.set("sheet", sheetName);
 	url.searchParams.set("format", "csv");
@@ -86,7 +86,7 @@ async function fetchGoogleSheet(key: SheetKey): Promise<string> {
 
 /** Fetch all sheets; if anything differs from the session cache, store it and reload. */
 async function syncGoogleSheets(keys: SheetKey[]): Promise<void> {
-	const results = await Promise.all(keys.map(async key => [key, await fetchGoogleSheet(key)] as const));
+	const results = await Promise.all(keys.map(async key => [key, await fetchGoogleSheet(SHEETS[key].sheetName)] as const));
 	const changed = results.some(([key, text]) => sessionStorage.getItem(googleCacheKey(key)) !== text);
 	if (!changed) return;
 	for (const [key, text] of results) sessionStorage.setItem(googleCacheKey(key), text);

@@ -8,9 +8,6 @@ const ACTIVE_SCHEDULE_MS = 100;
 const COUNTDOWN_MS = 1000;
 const IDLE_MS = 5000;
 
-/** 1 = Classic, 2 = Milliseconds (shows milliseconds in the date countdown). */
-type TimeControlMode = 1 | 2;
-
 let timer: number | undefined;
 
 function refreshInterval(): number {
@@ -42,17 +39,12 @@ export function restartTicker(): void {
 }
 
 export function initTicker(): void {
-	const select = byId<HTMLSelectElement>("timeControls");
-	let mode: TimeControlMode = localStorage.getItem("timeControl") === "2" ? 2 : 1;
-	const apply = () => {
-		setMillisecondMode(mode === 2);
-		select.value = mode === 2 ? "Milliseconds" : "Classic";
-	};
-	apply();
-	select.addEventListener("change", () => {
-		mode = select.value === "Milliseconds" ? 2 : 1;
-		localStorage.setItem("timeControl", String(mode));
-		apply();
+	const milliseconds = byId<HTMLInputElement>("countdown-milliseconds");
+	milliseconds.checked = localStorage.getItem("timeControl") === "2"; // "1" is off
+	setMillisecondMode(milliseconds.checked);
+	milliseconds.addEventListener("change", () => {
+		localStorage.setItem("timeControl", milliseconds.checked ? "2" : "1");
+		setMillisecondMode(milliseconds.checked);
 		restartTicker();
 	});
 	restartTicker();

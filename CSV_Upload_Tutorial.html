@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Schedule CSVs</title>
+    <link rel="icon" href="icons/icon.svg">
+    <link rel="stylesheet" href="/src/styles/csvGuide.css">
+    <script type="module" src="/src/csvMaker.ts"></script>
+</head>
+<body>
+<nav><a href="index.html">&#8592; Back to schedule</a></nav>
+<main>
+    <h1>Schedule CSVs</h1>
+    <p>The bell schedule, days off and countdowns all come from CSV files. Edit one in the table below,
+        or use a spreadsheet and follow the <a href="#files">notes on each file</a>.</p>
+
+    <!-- CSV maker (src/csvMaker.ts). To remove it, delete this section and the script tag above. -->
+    <section id="maker" aria-labelledby="maker-title">
+        <h2 id="maker-title">Edit a CSV</h2>
+        <div class="toolbar">
+            <label for="maker-type">File</label>
+            <select id="maker-type">
+                <option value="mainSchedule">Main Schedule</option>
+                <option value="specialScheduleDays">Special Days</option>
+                <option value="countdown">Countdown</option>
+                <option value="periodText">Period Text</option>
+            </select>
+            <button type="button" id="maker-open">Open a CSV</button>
+            <input type="file" id="maker-file" accept=".csv,.tsv,text/csv" hidden>
+            <button type="button" id="maker-reset">Reload the site's file</button>
+            <button type="button" id="maker-clear">Clear table</button>
+        </div>
+        <p id="maker-status" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="CSV rows">
+            <table id="maker-table"></table>
+        </div>
+        <div class="toolbar">
+            <button type="button" id="maker-add">Add row</button>
+            <button type="button" id="maker-download" class="main-button">Download CSV</button>
+        </div>
+        <div id="maker-problems" hidden>
+            <p></p>
+            <ul></ul>
+        </div>
+        <p class="small">Downloading doesn't change the site. Upload the file afterward to use it.</p>
+    </section>
+
+    <section id="upload">
+        <h2>Upload it</h2>
+        <ol>
+            <li>On the schedule, open Settings, then <b>Schedule Data</b>.</li>
+            <li>Click <b>Choose CSV Files</b> and pick your files, one of each kind at most. Dragging them onto the page works too.</li>
+        </ol>
+        <p>The page reloads with your data. Uploads are saved only in that browser, so other people and your other devices
+            won't see them. To go back, click the <b>X</b> next to the file in Schedule Data.</p>
+        <p>An uploaded file is used ahead of everything else. Without one, the site uses its built-in files, or the school's
+            Google Sheet if the data source is set to Global.</p>
+    </section>
+
+    <section id="files">
+        <h2>What goes in each file</h2>
+        <p>Leave the header row alone. Times are 24-hour, so 3:25 PM is <code>15:25</code>. In a text editor, put quotes around
+            anything with a comma in it; spreadsheets and the table above do that for you. From a spreadsheet, save as
+            <b>CSV UTF-8</b> so accents survive.</p>
+            <p>A grade group needs a word like School, Grade or Elementary in it (<code>High School</code>, not <code>9-12</code>), and a campus name can't have one.</p>
+
+        <h3>Main Schedule</h3>
+        <p>The normal week, with one row per period.</p>
+        <pre tabindex="0">Campus,Grade Level Category/Group,"Day/s of the Week(M,T,W,Th, and/or F)",Week,Hour/Period,Start Time (24 hr),End Time (24 hr)
+Vinland,High School,"M, T, Th",All,1,8:15:01,8:58
+Vinland,High School,"W, F",All,1,8:59,9:40</pre>
+        <ul>
+            <li>Monday, Tuesday and Thursday share one schedule. Always list all three together; a row with only
+                <code>M</code> is ignored. Wednesday and Friday can each have their own.</li>
+            <li><code>Week</code> is <code>All</code> unless the schedule rotates. If it does, number the weeks
+                <code>1</code>, <code>2</code> and so on, and the site switches between them by itself.</li>
+        </ul>
+
+        <h3>Special Days</h3>
+        <p>Days off, early releases, finals, and anything else that isn't a normal day.</p>
+        <pre tabindex="0">Name,Campus,Grade Level Category/Group,Date/s (mm/dd/yyyy),Hour/Period,Start Time (24 hr),End Time (24 hr),Name in Spanish
+Spring Break,Vinland,High School,03/22/2027-03/26/2027,,,,
+HS Awards,Vinland,High School,05/21/2027,Normal,,,
+Early Release,Vinland,High School,11/25/2026,1,8:15,8:41,Salida temprana
+Early Release,Vinland,High School,11/25/2026,2,8:45,9:11,Salida temprana</pre>
+        <ul>
+            <li>For no school, leave the period and times blank.</li>
+            <li>For different times, add a row for every period that day. They replace the whole normal schedule.</li>
+            <li>To name a day but keep its usual times, put <code>Normal</code> as the period.</li>
+            <li>Use a dash for a range of dates and commas between separate ones.</li>
+        </ul>
+
+        <h3>Countdown</h3>
+        <p>The choices in the countdown menu. Write the date out in full.</p>
+        <pre tabindex="0">Name,Campus,Grade Level Category/Group,"Date (Month Day, Year)",Time (24 hrs), Name in Spanish
+End of QTR 1,Vinland,High School,"October 16, 2026",15:25:00,Fin del trimestre 1</pre>
+
+        <h3>Period Text</h3>
+        <p>The name shown for each period code. A code here has to match the one in the schedule.</p>
+        <pre tabindex="0">Code,Text, Text in Spanish
+WH,Warrior Hour,Hora del Guerrero
+L,Lunch,Almuerzo</pre>
+        <p>With Use Spanish on, a blank Spanish name falls back to the English one. Other files with a Spanish column work the same way.</p>
+
+        <h3>Spanish Translations</h3>
+        <p>The Spanish for the site's buttons and settings. It isn't in the table above;
+            <a href="Data/SettingTranslations.csv" download>download the current file</a> and edit the second column.</p>
+        <pre tabindex="0">english,spanish
+Appearance,Apariencia</pre>
+    </section>
+</main>
+</body>
+</html>

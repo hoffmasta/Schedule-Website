@@ -1,6 +1,7 @@
 /*
  * Makes an element act like a window: drag it to move it, drag any edge or corner to resize it.
- * The placement is saved, and double-clicking an edge puts it back where it started.
+ * The placement is saved. Double-clicking an edge puts it back where it started, and so does its
+ * reset button, which only shows once the element has been moved or resized.
  *
  * Placement is passed to CSS as --win-x, --win-y, --win-w, --win-h plus the class "win-placed",
  * so each element's CSS decides how to use it (and media queries can ignore it on small screens).
@@ -14,6 +15,7 @@ const EDGE_OUTSIDE = 10; // px outside an edge that grabs it
 const MOVE_THRESHOLD = 4; // px the pointer must move before a press becomes a drag
 
 type Placement = { x: number; y: number; w: number; h: number };
+type Insets = { left: number; right: number; top: number; bottom: number };
 type Edges = { left: boolean; right: boolean; top: boolean; bottom: boolean };
 
 export interface WindowOptions {
@@ -25,8 +27,16 @@ export interface WindowOptions {
 	keepSquare?: boolean;
 	/** Whether a press on this target (away from the edges) should move the window. */
 	isDragHandle: (target: Element) => boolean;
+	/** Puts the reset button on the page. Without this it goes inside the element. */
+	addResetButton?: (button: HTMLButtonElement) => void;
 	/** Turn moving/resizing off, e.g. on small screens. */
 	isDisabled?: () => boolean;
+	/** Space to keep clear at each side of the screen, in px (like for the navbar). */
+	insets?: () => Insets;
+	/** Called while the window is being moved (not resized) with the pointer's position, and with null when that ends. */
+	onMove?: (pointer: { x: number; y: number } | null) => void;
+	/** Called when a move ends. Return true to use the drop for something else; the window goes back where it was. */
+	onDrop?: (x: number, y: number) => boolean;
 	/** Called after the placement changes. */
 	onChange?: () => void;
 }
@@ -35,6 +45,10 @@ interface Win {
 	el: HTMLElement;
 	options: WindowOptions;
 	square: boolean;
+	/** A fixed place set by setWindowArea. While it's set the window can't be moved. */
+	area: Placement | null;
+	/** Show the window where it belongs: its area, its saved placement, or its normal spot. */
+	refresh: () => void;
 	/** Save (or with null, clear) the placement and show it. */
 	setPlacement: (p: Placement | null, save: boolean) => void;
 }
@@ -53,6 +67,24 @@ interface Drag {
 
 const windows: Win[] = [];
 let drag: Drag | null = null;
+let locked = false;
+const lockListeners: Array<() => void> = [];
+
+export function areWindowsLocked(): boolean {
+	return locked;
+}
+
+/** While locked, no window can be moved, resized or snapped by dragging. */
+export function setWindowsLocked(value: boolean): void {
+	locked = value;
+	document.body.classList.toggle("windows-locked", value);
+	setGlobalCursor("");
+	for (const listener of lockListeners) listener();
+}
+
+export function onWindowLockChange(listener: () => void): void {
+	lockListeners.push(listener);
+}
 let suppressNextClick = false;
 
 /* While hovering an edge or dragging, show the resize cursor everywhere (it may be over another element). */
@@ -95,17 +127,19 @@ function isShown(el: HTMLElement): boolean {
 	return el.getClientRects().length > 0 && style.visibility !== "hidden" && style.opacity !== "0";
 }
 
+const NO_INSETS: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
 /** Keep the window fully on screen (and no bigger than the screen). */
-function fitToViewport(p: Placement, square: boolean): Placement {
+function fitToViewport(p: Placement, square: boolean, insets = NO_INSETS): Placement {
 	const vw = document.documentElement.clientWidth;
 	const vh = document.documentElement.clientHeight;
-	let w = Math.min(p.w, vw);
-	let h = Math.min(p.h, vh);
+	let w = Math.min(p.w, vw - insets.left - insets.right);
+	let h = Math.min(p.h, vh - insets.top - insets.bottom);
 	if (square) w = h = Math.min(w, h);
 	return {
 		w, h,
-		x: Math.min(Math.max(p.x, 0), vw - w),
-		y: Math.min(Math.max(p.y, 0), vh - h)
+		x: Math.min(Math.max(p.x, insets.left), vw - insets.right - w),
+		y: Math.min(Math.max(p.y, insets.top), vh - insets.bottom - h)
 	};
 }
 
@@ -122,6 +156,7 @@ function loadPlacement(key: string): Placement | null {
  * and a point over one window never grabs the edge of a different window underneath it.
  */
 function hitTest(x: number, y: number, target: Element | null): { win: Win; mode: "move" | "resize"; edges: Edges } | null {
+	if (locked || target?.closest(".window-reset")) return null;
 	const owner = target ? windows.find(w => w.el.contains(target)) : undefined;
 	for (let i = windows.length - 1; i >= 0; i--) {
 		const win = windows[i];
@@ -129,6 +164,12 @@ function hitTest(x: number, y: number, target: Element | null): { win: Win; mode
 		if (win.options.isDisabled?.() || !isShown(win.el)) continue;
 		const edges = edgesAt(win.el.getBoundingClientRect(), x, y);
 		if (!edges) continue;
+		if (win.area) {
+			// Held in place: it can't be resized, only dragged to somewhere that uses the drop.
+			const canDrag = win.options.onDrop && target && win.el.contains(target) && win.options.isDragHandle(target);
+			if (canDrag) return { win, mode: "move", edges };
+			continue;
+		}
 		if (anyEdge(edges)) return { win, mode: "resize", edges };
 		if (target && win.el.contains(target) && win.options.isDragHandle(target)) return { win, mode: "move", edges };
 	}
@@ -188,20 +229,28 @@ document.addEventListener("pointermove", event => {
 		}
 		// Dragging the left/top edge keeps the opposite edge still.
 		next = { w, h, x: left ? s.x + s.w - w : s.x, y: top ? s.y + s.h - h : s.y };
+		// Stop at the top of the screen instead of growing the other way.
+		const over = (win.options.insets?.().top ?? 0) - next.y;
+		if (top && over > 0 && !win.square) next = { ...next, y: next.y + over, h: next.h - over };
 	}
-	drag.latest = fitToViewport(next, win.square);
-	win.setPlacement(drag.latest, false);
+	drag.latest = fitToViewport(next, win.square, win.options.insets?.());
+	if (!win.area) win.setPlacement(drag.latest, false);
+	if (drag.mode === "move") win.options.onMove?.({ x: event.clientX, y: event.clientY });
 }, true);
 
 function endDrag(event: PointerEvent): void {
 	if (!drag || event.pointerId !== drag.pointerId) return;
-	const { win, moved, latest } = drag;
+	const { win, mode, moved, latest } = drag;
 	drag = null;
 	if (!moved) return;
 	if (win.el.hasPointerCapture(event.pointerId)) win.el.releasePointerCapture(event.pointerId);
 	win.el.classList.remove("win-dragging");
 	setGlobalCursor("");
-	if (latest) win.setPlacement(latest, true);
+	if (mode === "move") win.options.onMove?.(null);
+	const wasHeld = win.area !== null;
+	const isUsed = mode === "move" && event.type === "pointerup" && win.options.onDrop?.(event.clientX, event.clientY);
+	if (isUsed) win.setPlacement(loadPlacement(win.options.storageKey), false);
+	else if (latest && !wasHeld) win.setPlacement(latest, true);
 	// The click event fires right after this; swallow it so a drag isn't also a click.
 	suppressNextClick = true;
 	setTimeout(() => (suppressNextClick = false), 0);
@@ -229,34 +278,92 @@ export function makeWindow(el: HTMLElement, options: WindowOptions): void {
 	const square = options.keepSquare ?? false;
 	let saved = loadPlacement(options.storageKey);
 
-	function show(p: Placement | null): void {
+	const reset = document.createElement("button");
+	reset.type = "button";
+	reset.className = "window-reset";
+	reset.textContent = "↺";
+	if (options.addResetButton) options.addResetButton(reset);
+	else el.append(reset);
+
+	function show(): void {
+		const p = win.area ?? saved;
 		if (!p) {
 			el.classList.remove("win-placed");
 			for (const name of ["--win-x", "--win-y", "--win-w", "--win-h"]) el.style.removeProperty(name);
 		} else {
-			const fitted = fitToViewport(p, square);
+			const fitted = fitToViewport(p, square, options.insets?.());
 			el.classList.add("win-placed");
 			el.style.setProperty("--win-x", `${Math.round(fitted.x)}px`);
 			el.style.setProperty("--win-y", `${Math.round(fitted.y)}px`);
 			el.style.setProperty("--win-w", `${Math.round(fitted.w)}px`);
 			el.style.setProperty("--win-h", `${Math.round(fitted.h)}px`);
 		}
+		reset.hidden = !p || win.area !== null;
 		options.onChange?.();
 	}
 
-	windows.push({
-		el, options, square,
+	const win: Win = {
+		el, options, square, area: null, refresh: show,
 		setPlacement(p, save) {
 			saved = p;
 			if (save) {
 				if (p) localStorage.setItem(options.storageKey, JSON.stringify(p));
 				else localStorage.removeItem(options.storageKey);
 			}
-			show(p);
+			show();
 		}
+	};
+	windows.push(win);
+	reset.addEventListener("click", event => {
+		// Don't count as a click on the element, or as a click outside an open panel.
+		event.stopPropagation();
+		win.setPlacement(null, true);
 	});
 
-	show(saved);
+	show();
 	// Re-fit after the browser window is resized, without overwriting what was saved.
-	window.addEventListener("resize", () => show(saved));
+	window.addEventListener("resize", show);
+}
+
+/** Start moving a window that has just appeared under a pointer that's already pressed, centered on it. */
+export function grabWindow(el: HTMLElement, event: PointerEvent): void {
+	const win = windows.find(other => other.el === el);
+	if (!win || drag || locked) return;
+	const { width: w, height: h } = el.getBoundingClientRect();
+	const start = fitToViewport({ x: event.clientX - w / 2, y: event.clientY - h / 2, w, h }, win.square, win.options.insets?.());
+	drag = {
+		win, mode: "move", edges: { left: false, right: false, top: false, bottom: false },
+		startX: event.clientX, startY: event.clientY, start, latest: start, moved: true, pointerId: event.pointerId
+	};
+	el.setPointerCapture(event.pointerId);
+	el.classList.add("win-dragging");
+	setGlobalCursor("move");
+	win.setPlacement(start, false);
+}
+
+/** Let moving a window do something else when it's dropped in certain places. */
+export function setMoveHandlers(el: HTMLElement, handlers: Pick<WindowOptions, "onMove" | "onDrop">): void {
+	const win = windows.find(other => other.el === el);
+	if (win) Object.assign(win.options, handlers);
+}
+
+/** Hold a window in a fixed place without changing its saved placement, or with null, let it go back. */
+export function setWindowArea(el: HTMLElement, area: Placement | null): void {
+	const win = windows.find(other => other.el === el);
+	if (!win) return;
+	win.area = area;
+	win.refresh();
+}
+
+/** Put every window back where it started. */
+export function resetAllWindows(): void {
+	for (const win of windows) win.setPlacement(null, true);
+}
+
+/** Set the reset buttons' tooltip. */
+export function labelResetButtons(label: string): void {
+	for (const button of document.querySelectorAll<HTMLElement>(".window-reset")) {
+		button.title = label;
+		button.setAttribute("aria-label", label);
+	}
 }

@@ -32,6 +32,16 @@ expect(mondayB?.["1"], "08:30-09:13", "Week B selection");
 const forcedB = new ScheduleCalendar(main, special, "b").regularScheduleForDate(new Date("2026-01-12T12:00:00"));
 expect(forcedB?.["1"], "08:30-09:13", "Manual week selection");
 
+// A day with its own periods uses them even if another row marks the day "Normal".
+const mixedDay = parseSpecialDays([
+	"Name,Campus,Grade,Dates,Hour/Period,Start,End,Name in Spanish",
+	"Finals,Vinland,High School,01/12/2026-01/13/2026,Normal,,,",
+	"Finals,Vinland,High School,01/12/2026,7 + Spanish 3,10:25,12:25,"
+].join("\n"), "", null);
+const mixedCalendar = new ScheduleCalendar(main, mixedDay);
+expect(JSON.stringify(mixedCalendar.scheduleForDate(new Date("2026-01-12T12:00:00"))), '{"7 + Spanish 3":"10:25-12:25"}', "Special periods beat Normal");
+expect(mixedCalendar.scheduleForDate(new Date("2026-01-13T12:00:00"))?.ZH, "08:00-08:15", "Normal keeps the regular schedule");
+
 console.log(JSON.stringify({
 	weekA: main.weeks.a.mtth["1"],
 	weekB: main.weeks.b.mtth["1"],

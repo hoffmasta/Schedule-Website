@@ -1,5 +1,8 @@
 /* Colors, font, background image, navbar opacity and the settings panel itself. */
 import { byId } from "../core/dom.ts";
+import { isSpanish, translate } from "../ui/i18n.ts";
+import { setEffectVolume } from "./effects.ts";
+import { isFileOn } from "./mediaConfig.ts";
 
 const prompt = byId("prompt");
 const counter = byId("count-text");
@@ -28,6 +31,8 @@ export const inputs = {
 	backgroundImage: byId<HTMLInputElement>("bg-img")
 };
 const customPosition = byId("custom-position");
+const clearImageButton = document.querySelector<HTMLElement>(".clear-file-button[data-clear-file='bg-img']")!;
+const volumeInput = byId<HTMLInputElement>("music-volume");
 
 /** What's currently on screen (presets change this without touching the inputs). */
 export const current = {
@@ -174,11 +179,17 @@ export function setBackgroundImageStatus(message: string): void {
 }
 
 export function showBackgroundImage(url: string): void {
+	if (!isFileOn(url)) {
+		hideBackgroundImage();
+		return;
+	}
 	document.body.style.backgroundImage = `url("${url}")`;
+	clearImageButton.hidden = false;
 }
 
 export function hideBackgroundImage(): void {
 	document.body.style.backgroundImage = "unset";
+	clearImageButton.hidden = true;
 }
 
 export function clearBackgroundImage(): void {
@@ -220,7 +231,7 @@ async function uploadBackgroundImage(input: HTMLInputElement): Promise<void> {
 export function setSizing(value: string): void {
 	current.sizingStyle = value;
 	if (value === "Custom") {
-		customPosition.style.display = "block";
+		customPosition.style.display = "flex";
 		return;
 	}
 	customPosition.style.display = "none";
@@ -245,9 +256,14 @@ export function saveImageStyles(): void {
 
 /* ---------- Navbar opacity ---------- */
 
-function updateOpacityTrack(): void {
-	const progress = Math.max(0, Math.min(1, Number(inputs.navbarOpacity.value))) * 100;
-	inputs.navbarOpacity.style.setProperty("--range-progress", `${progress}%`);
+/** Color a 0-1 slider's track up to its value. */
+function updateRangeTrack(range: HTMLInputElement): void {
+	range.style.setProperty("--range-progress", `${Number(range.value) * 100}%`);
+}
+
+function applyVolume(): void {
+	setEffectVolume(Number(volumeInput.value));
+	updateRangeTrack(volumeInput);
 }
 
 function previewNavbarOpacity(value: string): void {
@@ -256,7 +272,7 @@ function previewNavbarOpacity(value: string): void {
 	navbar.style.backdropFilter = backdrop;
 	navbar.style.setProperty("-webkit-backdrop-filter", backdrop);
 	navbarSpace.style.opacity = value;
-	updateOpacityTrack();
+	updateRangeTrack(inputs.navbarOpacity);
 }
 
 export function setNavbarOpacity(value: number | string): void {
@@ -341,17 +357,21 @@ export function restoreUserAppearance(): void {
 	setIconColor(inputs.icon.value);
 }
 
-const settingKeys = [
+/** Everything "Reset Settings" clears. */
+export const SETTING_KEYS = [
 	"bgColor", "textColor", "navbar", "icon", "bgImage", "bgImageSize", "bgWidth", "bgRepeat",
 	"font", "preset", "fx", "timeControl", "useSpanish", "databaseSource", "scheduleSelection",
 	"scheduleWeekOffset", "countdownSelection", "countdownMode", "customCountdownDate", "customCountdownLabel",
 	"manualTextColor", "navbarOpacity", "countdownTextColor", "manualCountdownTextColor", "countdownBackgroundColor",
 	"todoEnabled", "todoShowWeekends", "todoTextColor", "manualTodoTextColor", "todoBackgroundColor",
-	"todoAccentColor", "settingsWindow", "countdownWindow", "todoWidgetWindow", "todoPanelWindow"
+	"todoAccentColor", "todoWeekLayout", "settingsWindow", "countdownWindow", "todoWidgetWindow", "todoPanelWindow",
+	"timerBoxEnabled", "timerWindow", "splitScreen", "navbarSize", "navbarSide", "lockBoxes", "musicVolume", "openSettings"
 ];
 
 function resetSettings(): void {
-	for (const key of settingKeys) localStorage.removeItem(key);
+	const question = "Reset all settings? Your to-do list, uploaded CSVs, fonts and themes are kept.";
+	if (!window.confirm(isSpanish() ? translate(question) : question)) return;
+	for (const key of SETTING_KEYS) localStorage.removeItem(key);
 	Object.keys(sessionStorage).filter(key => key.startsWith("googleData_")).forEach(key => sessionStorage.removeItem(key));
 	window.location.reload();
 }
@@ -438,8 +458,12 @@ export function initAppearance(): void {
 	inputs.navbarOpacity.addEventListener("input", () => previewNavbarOpacity(inputs.navbarOpacity.value));
 	inputs.navbarOpacity.addEventListener("change", () => setNavbarOpacity(inputs.navbarOpacity.value));
 
-	byId("clear-image").addEventListener("click", clearBackgroundImage);
 	byId("reset-settings").addEventListener("click", resetSettings);
+
+	volumeInput.value = localStorage.getItem("musicVolume") ?? "1";
+	applyVolume();
+	volumeInput.addEventListener("input", applyVolume);
+	volumeInput.addEventListener("change", () => localStorage.setItem("musicVolume", volumeInput.value));
 
 	// Load saved settings.
 	loadFont();

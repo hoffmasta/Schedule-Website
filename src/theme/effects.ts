@@ -3,15 +3,38 @@
  * Each effect starts when called and returns a function that stops it.
  */
 import { asset, byId } from "../core/dom.ts";
+import { isFileOn, isModeOn } from "./mediaConfig.ts";
 
 export type StopEffect = () => void;
+
+/** Used in place of an effect that's turned off in MediaConfig.csv. */
+const nothing: StopEffect = () => {};
 
 function randomInt(min: number, max: number): number {
 	return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-export function playLoopingAudio(path: string): StopEffect {
+/* The "Music and Video Volume" setting. */
+let volume = 1;
+const playing = new Set<HTMLAudioElement>();
+
+export function setEffectVolume(value: number): void {
+	volume = value;
+	byId<HTMLVideoElement>("video").volume = value;
+	for (const audio of playing) audio.volume = value;
+}
+
+function createAudio(path: string): HTMLAudioElement {
 	const audio = new Audio(asset(path));
+	audio.volume = volume;
+	audio.addEventListener("play", () => playing.add(audio));
+	audio.addEventListener("pause", () => playing.delete(audio));
+	return audio;
+}
+
+export function playLoopingAudio(path: string): StopEffect {
+	if (!isFileOn(path)) return nothing;
+	const audio = createAudio(path);
 	audio.loop = true;
 	void audio.play();
 	return () => {
@@ -21,6 +44,7 @@ export function playLoopingAudio(path: string): StopEffect {
 }
 
 export function playBackgroundVideo(path: string): StopEffect {
+	if (!isFileOn(path)) return nothing;
 	const video = byId<HTMLVideoElement>("video");
 	byId<HTMLSourceElement>("source").src = asset(path);
 	video.style.display = "block";
@@ -73,7 +97,7 @@ export function snowfall(startMusic?: () => StopEffect): StopEffect {
 
 /** "Tales": press F / Shift+F to cycle flavors, each with its own track. */
 export function tales(applyPreset: (name: string) => void): StopEffect {
-	const flavorMusic: [string, string][] = [
+	const allFlavors: [string, string][] = [
 		["Blueberry", "Music/cruel_king.mp3"],
 		["Apple", "Music/HATRED.mp3"],
 		["Banana", "Music/Block Tales OST_ Greed.mp3"],
@@ -86,6 +110,8 @@ export function tales(applyPreset: (name: string) => void): StopEffect {
 		["Platinum", "Music/Block Tales OST_ Solitude.mp3"],
 		["Rose", "Music/Block Tales OST_ Bubonic Plant.mp3"]
 	];
+	const flavorMusic = allFlavors.filter(([flavor]) => isModeOn(flavor));
+	if (!flavorMusic.length) return nothing;
 	let selected = 0;
 	let stopMusic = playLoopingAudio(flavorMusic[0][1]);
 	applyPreset(flavorMusic[0][0]);
@@ -107,12 +133,13 @@ export function tales(applyPreset: (name: string) => void): StopEffect {
 
 /** "Massive": press F to play the fade sound effect over the music. */
 export function massive(): StopEffect {
-	const audio = new Audio(asset("Music/what_if.mp3"));
+	if (!isFileOn("Music/what_if.mp3")) return nothing;
+	const audio = createAudio("Music/what_if.mp3");
 	audio.loop = true;
 	void audio.play();
 	function onKey(event: KeyboardEvent): void {
-		if (event.key.toUpperCase() !== "F") return;
-		const fade = new Audio(asset("Music/fade.mp3"));
+		if (event.key.toUpperCase() !== "F" || !isFileOn("Music/fade.mp3")) return;
+		const fade = createAudio("Music/fade.mp3");
 		void fade.play();
 		audio.pause();
 		fade.onended = () => void audio.play();
@@ -127,13 +154,13 @@ export function massive(): StopEffect {
 
 /** "Goat Edit": swap between random LeBron gifs. */
 export function goatEdit(): StopEffect {
-	let last = 1;
+	const pictures = Array.from({ length: 10 }, (_, index) => `Backgrounds/Lebrons/${index + 1}.gif`).filter(isFileOn);
+	if (!pictures.length) return nothing;
+	let last = "";
 	const next = () => {
-		let number: number;
-		do number = randomInt(1, 10);
-		while (number === last);
-		last = number;
-		document.body.style.backgroundImage = `url("${asset(`Backgrounds/Lebrons/${number}.gif`)}")`;
+		const others = pictures.filter(picture => picture !== last);
+		if (others.length) last = others[randomInt(0, others.length - 1)];
+		document.body.style.backgroundImage = `url("${asset(last)}")`;
 	};
 	next();
 	const interval = setInterval(next, (randomInt(10, 20) / 10) * 2000);

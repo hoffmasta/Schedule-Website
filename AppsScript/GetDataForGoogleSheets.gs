@@ -5,7 +5,8 @@ const CONFIG = {
     'CountDownToDate',
     'SpecialScheduleDays',
     'PeriodText',
-    'SettingTranslations'
+    'SettingTranslations',
+    'SharedTodo'
   ]
 };
 

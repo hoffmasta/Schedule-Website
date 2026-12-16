@@ -7,6 +7,9 @@ export default defineConfig({
   build: {
     outDir: "dist",
     // Keep fonts as separate files instead of inlining small ones as base64.
-    assetsInlineLimit: 0
+    assetsInlineLimit: 0,
+    rolldownOptions: {
+      input: ["index.html", "CSV_Upload_Tutorial.html"]
+    }
   }
 });

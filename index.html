@@ -31,254 +31,323 @@
     </div>
     <div id="settingsMenu">
         <div class="window-grip" title="Drag to move"></div>
-        <details open>
+        <input type="search" id="settings-search" autocomplete="off" placeholder="Find a Setting" aria-label="Find a Setting">
+        <details data-section="schedule">
             <summary class="setText">Schedule</summary>
-            <div tabindex="-1" class="settingsContainer">
-                <select tabindex="-1" class="settings" id="database-source">
-                    <option value="local">Local</option>
-                    <option value="global">Global</option>
-                </select> <label class="setText">Schedule Data Source</label>
+            <div class="settingsContainer">
+                <select id="schedule-selection" class="settings">
+                    <option value="">None</option>
+                </select>
+                <label class="setText" for="schedule-selection">Campus / Grade</label>
             </div>
-            <div class="settingsContainer" tabindex="-1">
-                <select id="schedule-selection" class="settings"><option value="">None</option></select>
-                <label class="setText">Campus / Grade</label>
-            </div>
-            <div class="settingsContainer" tabindex="-1">
+            <div class="settingsContainer">
                 <select id="schedule-week-selector" class="settings">
                     <option value="auto">This Week</option>
                 </select>
-                <label class="setText">Schedule Week</label>
-            </div>
-            <div class="settingsContainer" tabindex="-1">
-                <select id="special-day-mode"><option value="">None</option><option value="custom">Custom Special Day</option></select><label class="setText">Add Special Day</label>
-            </div>
-            <div class="settingsContainer custom-special-day-setting" tabindex="-1">
-                <input class="settings" id="custom-special-day-date" type="date">
-                <label class="setText" for="custom-special-day-date">Custom Special Day Date</label>
-            </div>
-            <div class="settingsContainer custom-special-day-setting" tabindex="-1">
-                <input class="settings" id="custom-special-day-name" type="text" placeholder="Special Day Name">
-                <label class="setText" for="custom-special-day-name">Custom Special Day Name</label>
-            </div>
-            <div class="settingsContainer custom-special-day-setting" tabindex="-1">
-                <button type="button" id="save-custom-special-day">Save Custom Special Day</button>
-                <button type="button" id="clear-custom-special-day">Clear Custom Special Day</button>
-            </div>
-            <div tabindex="-1" class="settingsContainer">
-                <select id="timeControls" class="settings" title="Changes which time renderer the site should use, defaults to 'Classic' Milliseconds will return after spirit week">
-                <option value="Classic" title="Displays regular times, very consistant">Classic</option>
-                <option value="Milliseconds" title="Displays milliseconds, can be volitile">Milliseconds</option>
-                </select> <label class="setText">Time Controller</label>
-            </div>
-        </details>
-        <details open>
-            <summary class="setText">Countdown</summary>
-            <div class="settingsContainer" tabindex="-1">
-                <select id="myDropdown"><option value="">None</option><option value="custom">Custom</option></select><label class="setText">Count Down to Date</label>
-            </div>
-            <div class="settingsContainer custom-countdown-setting" tabindex="-1">
-                <input class="settings" id="custom-countdown-date" type="datetime-local">
-                <label class="setText" for="custom-countdown-date">Custom Countdown Date</label>
-            </div>
-            <div class="settingsContainer custom-countdown-setting" tabindex="-1">
-                <input class="settings" id="custom-countdown-label" type="text" placeholder="Countdown Name">
-                <label class="setText" for="custom-countdown-label">Custom Countdown Name</label>
-            </div>
-            <div class="settingsContainer custom-countdown-setting" tabindex="-1">
-                <button type="button" id="save-custom-countdown">Save Custom Countdown</button>
-                <button type="button" id="clear-custom-countdown">Clear Custom Countdown</button>
+                <label class="setText" for="schedule-week-selector">Schedule Week</label>
             </div>
             <div class="settingsContainer">
-                <input class="settings" id="countdown-color" tabindex="-1" type="color" value="#ffffff"/> <label class="setText">Countdown Text Color</label>
-            </div>
-            <div class="settingsContainer">
-                <input class="settings" id="countdown-background-color" tabindex="-1" type="color" value="#5c6d81"/> <label class="setText">Countdown Background Color</label>
-            </div>
-        </details>
-        <details open>
-            <summary class="setText">To Do List</summary>
-            <div tabindex="-1" class="settingsContainer">
-                <input tabindex="-1" type="checkbox" id="todo-enabled"><label class="setText" for="todo-enabled">Show To Do List</label>
-            </div>
-            <div tabindex="-1" class="settingsContainer todo-setting">
-                <input tabindex="-1" type="checkbox" id="todo-weekends"><label class="setText" for="todo-weekends">Show Weekends in Week View</label>
-            </div>
-            <div class="settingsContainer todo-setting">
-                <input class="settings" id="todo-text-color" tabindex="-1" type="color" value="#ffffff"/> <label class="setText">To Do List Text Color</label>
-            </div>
-            <div class="settingsContainer todo-setting">
-                <input class="settings" id="todo-background-color" tabindex="-1" type="color" value="#5c6d81"/> <label class="setText">To Do List Background Color</label>
-            </div>
-            <div class="settingsContainer todo-setting">
-                <input class="settings" id="todo-accent-color" tabindex="-1" type="color" value="#b8cbe0"/> <label class="setText">To Do List Highlight Color</label>
-            </div>
-        </details>
-        <details open>
-            <summary class="setText">Appearance</summary>
-            <div tabindex="-1" class="settingsContainer">
-                <select tabindex="-1"  class="settings" id="presets">
-                <option class="optionSettings Mason">None</option>
-                <option class="optionSettings Mason">Christmas</option> 
-                <option class="optionSettings Mason">Thanksgiving</option>
-                <option class="optionSettings Mason">Daniella</option> 
-                <option class="optionSettings Mason">Cranberry</option> 
-                <option class="optionSettings Mason">EthanRe</option> 
-                <option class="optionSettings Mason">Coolest</option> 
-                <option class="optionSettings Mason">Christopher</option> 
-                <option class="optionSettings Mason">Isaiah</option> 
-                <option class="optionSettings Mason">EnchantingTable</option> 
-                <option class="optionSettings Mason">Jack</option> 
-                <option class="optionSettings Mason">WRX-STI</option>
-                <option class="optionSettings Mason">Moto</option> 
-                <option class="optionSettings Mason">Mason</option> 
-                <option class="optionSettings Mason">Borton</option> 
-                <option class="optionSettings Mason">The G.O.A.T</option> 
-                <option class="optionSettings Mason">Goat Edit</option> 
-                <option class="optionSettings Mason">Massive</option> 
-                <option class="optionSettings Mason">Skibidi</option> 
-                <option class="optionSettings Mason">ThickOfIt</option> 
-                <option class="optionSettings Mason">KneeSurgery</option> 
-                <option class="optionSettings Mason">Cyrus</option> 
-                <option class="optionSettings Mason">Navy</option>
-                <option class="optionSettings Mason">JordanN</option> 
-                <option class="optionSettings Mason">Subnautica</option> 
-                <option class="optionSettings Mason">Kenzie</option> 
-                <option class="optionSettings Mason">Paige</option> 
-                <option class="optionSettings Mason">Peanuts</option> 
-                <option class="optionSettings Mason">RX-7</option> 
-                <option class="optionSettings Mason">Bill</option> 
-                <option class="optionSettings Mason">Tales</option> 
-                
+                <select id="special-day-mode" class="settings">
+                    <option value="">None</option>
+                    <option value="custom">Custom Special Day</option>
                 </select>
-                <label class="setText">Presets</label>
+                <label class="setText" for="special-day-mode">Add Special Day</label>
+            </div>
+            <div class="settingsContainer custom-special-day-setting">
+                <input class="settings" id="custom-special-day-date" type="date">
+                <label class="setText" for="custom-special-day-date">Special Day Date</label>
+            </div>
+            <div class="settingsContainer custom-special-day-setting">
+                <input class="settings" id="custom-special-day-name" type="text" placeholder="Special Day Name">
+                <label class="setText" for="custom-special-day-name">Special Day Name</label>
+            </div>
+            <div class="settingsContainer custom-special-day-setting">
+                <button type="button" id="save-custom-special-day">Save Special Day</button>
+                <button type="button" id="clear-custom-special-day">Clear Special Day</button>
+            </div>
+        </details>
+        <details data-section="countdown">
+            <summary class="setText">Countdown</summary>
+            <div class="settingsContainer">
+                <select id="myDropdown" class="settings">
+                    <option value="">None</option>
+                    <option value="custom">Custom</option>
+                </select>
+                <label class="setText" for="myDropdown">Count Down to Date</label>
+            </div>
+            <div class="settingsContainer custom-countdown-setting">
+                <input class="settings" id="custom-countdown-date" type="datetime-local">
+                <label class="setText" for="custom-countdown-date">Countdown Date</label>
+            </div>
+            <div class="settingsContainer custom-countdown-setting">
+                <input class="settings" id="custom-countdown-label" type="text" placeholder="Countdown Name">
+                <label class="setText" for="custom-countdown-label">Countdown Name</label>
+            </div>
+            <div class="settingsContainer custom-countdown-setting">
+                <button type="button" id="save-custom-countdown">Save Countdown</button>
+                <button type="button" id="clear-custom-countdown">Clear Countdown</button>
             </div>
             <div class="settingsContainer">
-                <input class="settings" tabindex="-1" id="bg" type="color" value="#202124"/> <label class="setText">Background Color</label>
+                <input type="checkbox" id="countdown-milliseconds">
+                <label class="setText" for="countdown-milliseconds">Show Milliseconds</label>
             </div>
             <div class="settingsContainer">
-                <input class="settings" id="textism" tabindex="-1" type="color" value="#ffffff"/> <label class="setText">Text Color</label>
+                <input class="settings" id="countdown-color" type="color" value="#ffffff">
+                <label class="setText" for="countdown-color">Text Color</label>
             </div>
             <div class="settingsContainer">
-                <input class="settings" tabindex="-1" id="navbarColor" type="color" value="#5c6d81"/> <label class="setText">Navbar Color</label>
+                <input class="settings" id="countdown-background-color" type="color" value="#5c6d81">
+                <label class="setText" for="countdown-background-color">Background Color</label>
             </div>
-            <div tabindex="-1" class="settingsContainer">
-                <input tabindex="-1" id="navbar-opacity" type="range" min="0" step=".01" max="1" value="1"><label class="setText">Navbar Opacity</label>
+        </details>
+        <details data-section="todo">
+            <summary class="setText">To Do List</summary>
+            <div class="settingsContainer">
+                <input type="checkbox" id="todo-enabled">
+                <label class="setText" for="todo-enabled">Show To Do List</label>
+            </div>
+            <div class="settingsContainer todo-setting">
+                <input type="checkbox" id="todo-weekends">
+                <label class="setText" for="todo-weekends">Show Weekends in Week View</label>
+            </div>
+            <div class="settingsContainer todo-setting">
+                <input class="settings" id="todo-text-color" type="color" value="#ffffff">
+                <label class="setText" for="todo-text-color">Text Color</label>
+            </div>
+            <div class="settingsContainer todo-setting">
+                <input class="settings" id="todo-background-color" type="color" value="#5c6d81">
+                <label class="setText" for="todo-background-color">Background Color</label>
+            </div>
+            <div class="settingsContainer todo-setting">
+                <input class="settings" id="todo-accent-color" type="color" value="#b8cbe0">
+                <label class="setText" for="todo-accent-color">Highlight Color</label>
+            </div>
+        </details>
+        <details data-section="layout">
+            <summary class="setText">Layout</summary>
+            <div class="settingsContainer">
+                <select id="navbar-side" class="settings">
+                    <option value="top">Top</option>
+                    <option value="bottom">Bottom</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                </select>
+                <label class="setText" for="navbar-side">Navbar Position</label>
             </div>
             <div class="settingsContainer">
-                <input class="settings" tabindex="-1" id="iconcolor" type="color" value="#ffffff"/> <label class="setText">Icon Color</label>
+                <select id="split-screen" class="settings">
+                    <option value="">Off</option>
+                    <option value="row-reverse">To Do List on Left</option>
+                    <option value="row">To Do List on Right</option>
+                    <option value="column-reverse">To Do List on Top</option>
+                    <option value="column">To Do List on Bottom</option>
+                </select>
+                <label class="setText" for="split-screen">Split Screen</label>
             </div>
-            <div class="settingsContainer" tabindex="-1">
-                <select class="settings" tabindex="-1" id="fonts">
-                <option class="optionSettings Default">Default</option>
-                <option class="optionSettings Hylian">Hylian</option>
-                <option class="optionSettings Apple">Apple</option>
-                <option class="optionSettings Mason">Mason</option>
-                <option class="optionSettings Kirby">Kirby</option>
-                <option class="optionSettings GameboySmall">Gameboy</option>
-                <option class="optionSettings LOTR" style="font-size: unset !important;">LOTR</option>
-                <option class="optionSettings Minecraft">Minecraft</option>
-                <option style="font-family: 'Unknown';" class="optionSettings">Unknown</option>
-                <option class="optionSettings" style="font-family: 'Enchanting';">Enchanting</option>
-                <option class="optionSettings Demon">Demon</option>
-                <option class="optionSettings CookieMonster">CookieMonster</option>
-                <option class="optionSettings OnePiece">OnePiece</option>
-                <option class="optionSettings BlackOps">BlackOps</option>
-                <option class="optionSettings Sankofa">Sankofa</option>
-                <option class="optionSettings Knight">Knight</option>
-                <option class="optionSettings Google">Google</option>
-                <option class="optionSettings SilkScreen">SilkScreen</option>
-                <option class="optionSettings Micro5">Micro5</option>
-                <option class="optionSettings Monoton">Monoton</option>
-                <option class="optionSettings Circular">Circular</option>
-                <option class="optionSettings Wingding">Wingding</option>
-                <option class="optionSettings Navy">Navy</option>
-                <option class="optionSettings Knee">Knee</option>
-            </select>  <label class="setText">Font Style</label>
+            <div class="settingsContainer">
+                <input type="checkbox" id="timer-box-enabled">
+                <label class="setText" for="timer-box-enabled">Pull Out Timer Into a Box</label>
             </div>
-            <div tabindex="-1" class="settingsContainer">
-                <button tabindex="-1" type="button" id="clear-fonts">Clear Saved Fonts</button>
+            <div class="settingsContainer">
+                <input type="checkbox" id="lock-boxes">
+                <label class="setText" for="lock-boxes">Lock Boxes (No Moving or Resizing)</label>
             </div>
-            <div class="settingsContainer" tabindex="-1">
-                <select class="settings" tabindex="-1" id="fx">
+            <div class="settingsContainer">
+                <button type="button" id="timer-open-window">Open Timer in Its Own Window</button>
+            </div>
+            <div class="settingsContainer">
+                <button type="button" id="reset-windows">Reset Moved and Resized Boxes</button>
+            </div>
+        </details>
+        <details data-section="appearance">
+            <summary class="setText">Appearance</summary>
+            <div class="settingsContainer">
+                <select id="presets" class="settings">
+                    <option class="optionSettings Mason">None</option>
+                    <option class="optionSettings Mason">Christmas</option>
+                    <option class="optionSettings Mason">Thanksgiving</option>
+                    <option class="optionSettings Mason">Daniella</option>
+                    <option class="optionSettings Mason">Cranberry</option>
+                    <option class="optionSettings Mason">EthanRe</option>
+                    <option class="optionSettings Mason">Coolest</option>
+                    <option class="optionSettings Mason">Christopher</option>
+                    <option class="optionSettings Mason">Isaiah</option>
+                    <option class="optionSettings Mason">EnchantingTable</option>
+                    <option class="optionSettings Mason">Jack</option>
+                    <option class="optionSettings Mason">WRX-STI</option>
+                    <option class="optionSettings Mason">Moto</option>
+                    <option class="optionSettings Mason">Mason</option>
+                    <option class="optionSettings Mason">Borton</option>
+                    <option class="optionSettings Mason">The G.O.A.T</option>
+                    <option class="optionSettings Mason">Goat Edit</option>
+                    <option class="optionSettings Mason">Massive</option>
+                    <option class="optionSettings Mason">Skibidi</option>
+                    <option class="optionSettings Mason">ThickOfIt</option>
+                    <option class="optionSettings Mason">KneeSurgery</option>
+                    <option class="optionSettings Mason">Cyrus</option>
+                    <option class="optionSettings Mason">Navy</option>
+                    <option class="optionSettings Mason">JordanN</option>
+                    <option class="optionSettings Mason">Subnautica</option>
+                    <option class="optionSettings Mason">Kenzie</option>
+                    <option class="optionSettings Mason">Paige</option>
+                    <option class="optionSettings Mason">Peanuts</option>
+                    <option class="optionSettings Mason">RX-7</option>
+                    <option class="optionSettings Mason">Bill</option>
+                    <option class="optionSettings Mason">Tales</option>
+                </select>
+                <label class="setText" for="presets">Presets</label>
+            </div>
+            <div class="settingsContainer">
+                <select id="fx" class="settings">
                     <option class="optionSettings Mason">None</option>
                     <option class="optionSettings Mason">Daniella</option>
                     <option class="optionSettings Mason">Christmas</option>
-                </select>  <label class="setText">Custom FX</label>
+                </select>
+                <label class="setText" for="fx">Custom FX</label>
             </div>
-            <div tabindex="-1" class="settingsContainer">
-                <button tabindex="-1" type="button" id="download-cst">Download CST</button>
+            <div class="settingsContainer">
+                <input class="settings-range" id="music-volume" type="range" min="0" max="1" step=".01" value="1">
+                <label class="setText" for="music-volume">Music and Video Volume</label>
+            </div>
+            <div class="settingsContainer">
+                <select id="fonts" class="settings">
+                    <option class="optionSettings Default">Default</option>
+                    <option class="optionSettings Hylian">Hylian</option>
+                    <option class="optionSettings Apple">Apple</option>
+                    <option class="optionSettings Mason">Mason</option>
+                    <option class="optionSettings Kirby">Kirby</option>
+                    <option class="optionSettings GameboySmall">Gameboy</option>
+                    <option class="optionSettings LOTR" style="font-size: unset !important;">LOTR</option>
+                    <option class="optionSettings Minecraft">Minecraft</option>
+                    <option style="font-family: 'Unknown';" class="optionSettings">Unknown</option>
+                    <option class="optionSettings" style="font-family: 'Enchanting';">Enchanting</option>
+                    <option class="optionSettings Demon">Demon</option>
+                    <option class="optionSettings CookieMonster">CookieMonster</option>
+                    <option class="optionSettings OnePiece">OnePiece</option>
+                    <option class="optionSettings BlackOps">BlackOps</option>
+                    <option class="optionSettings Sankofa">Sankofa</option>
+                    <option class="optionSettings Knight">Knight</option>
+                    <option class="optionSettings Google">Google</option>
+                    <option class="optionSettings SilkScreen">SilkScreen</option>
+                    <option class="optionSettings Micro5">Micro5</option>
+                    <option class="optionSettings Monoton">Monoton</option>
+                    <option class="optionSettings Circular">Circular</option>
+                    <option class="optionSettings Wingding">Wingding</option>
+                    <option class="optionSettings Navy">Navy</option>
+                    <option class="optionSettings Knee">Knee</option>
+                </select>
+                <label class="setText" for="fonts">Font Style</label>
+            </div>
+            <div class="settingsContainer">
+                <input class="settings" id="bg" type="color" value="#202124">
+                <label class="setText" for="bg">Background Color</label>
+            </div>
+            <div class="settingsContainer">
+                <input class="settings" id="textism" type="color" value="#ffffff">
+                <label class="setText" for="textism">Text Color</label>
+            </div>
+            <div class="settingsContainer">
+                <input class="settings" id="iconcolor" type="color" value="#ffffff">
+                <label class="setText" for="iconcolor">Icon Color</label>
+            </div>
+            <div class="settingsContainer">
+                <input class="settings" id="navbarColor" type="color" value="#5c6d81">
+                <label class="setText" for="navbarColor">Navbar Color</label>
+            </div>
+            <div class="settingsContainer">
+                <input class="settings-range" id="navbar-opacity" type="range" min="0" max="1" step=".01" value="1">
+                <label class="setText" for="navbar-opacity">Navbar Opacity</label>
+            </div>
+            <div class="settingsContainer">
+                <button type="button" id="download-cst">Save Theme</button>
+                <button type="button" id="load-theme">Load Theme or Font</button>
+            </div>
+            <div class="settingsContainer saved-imports">
+                <button type="button" id="clear-themes" hidden>Clear Imported Themes</button>
+                <button type="button" id="clear-fonts" hidden>Clear Saved Fonts</button>
             </div>
         </details>
-        <details open>
+        <details data-section="background">
             <summary class="setText">Background Image</summary>
             <div class="settingsContainer">
                 <div class="file-input-control">
-                    <input class="settings" tabindex="-1" id="bg-img" type="file" accept="image/*"/>
-                    <label class="file-input-button" for="bg-img">Choose File</label>
-                    <button type="button" class="clear-file-button" data-clear-file="bg-img" aria-label="Clear selected background image" title="Clear selected background image" hidden>X</button>
-                    <span class="file-input-name" data-empty-file-text="No ALT Background Image Selected">No ALT Background Image Selected</span>
-                    <span id="bg-image-status" class="file-upload-status" role="status" aria-live="polite" hidden></span>
+                    <input class="settings" id="bg-img" type="file" accept="image/*">
+                    <label class="file-input-button" for="bg-img">Choose Image</label>
+                    <button type="button" class="clear-file-button" data-clear-file="bg-img" aria-label="Clear background image" title="Clear background image" hidden>X</button>
+                    <span class="file-input-name" data-empty-file-text="No Image Selected">No Image Selected</span>
                 </div>
+                <span id="bg-image-status" class="file-upload-status" role="status" aria-live="polite" hidden></span>
             </div>
-            <div tabindex="-1" class="settingsContainer">
-                <button tabindex="-1" type="button" id="clear-image">Clear Image</button>
+            <div class="settingsContainer">
+                <select id="sizing" class="settings">
+                    <option value="Cover" title="Fill the entire screen no matter if the image actually fits">Cover</option>
+                    <option value="Contain" title="Fit the image so it doesn't go too far in any direction">Contain</option>
+                    <option value="Custom" title="Set a custom Image Size">Custom</option>
+                </select>
+                <label class="setText" for="sizing">Image Size</label>
             </div>
-            <div tabindex="-1" class="settingsContainer" title="Change how the background image fits the page">
-                <select tabindex="-1" id="sizing" class="settings">
-                    <option class="Mason" title="Fill the entire screen no matter if the image actually fits">Cover</option>
-                    <option class="Mason" title="Fit the image so it doesn't go too far in any direction">Contain</option>
-                    <option class="Mason" title="Set a custom Image Size">Custom</option>
-                </select> <label class="setText">  Background Image Sizing</label>
+            <div class="settingsContainer" id="custom-position">
+                <input type="range" min="1" max="100" step="1" id="value-x">
+                <label class="setText" for="value-x">Custom Width</label>
             </div>
-            <div tabindex="-1" class="settingsContainer" title="Change the size" id="custom-position">
-                <input type="range" min="1" max="100" step="1" id="value-x"> <label>Custom Width</label> <br>
-            </div>
-            <div tabindex="-1" class="settingsContainer" title="Change how the background image repeats">
-                <select tabindex="-1" id="repeating" class="settings">
-                    <option class="Mason" value="no-repeat" title="Don't repeat the image">No-Repeat</option>
-                    <option class="Mason" value="repeat-x" title="Repeat the image across the width">Repeat-X</option>
-                    <option class="Mason" value="repeat-y" title="Repeat the image across the height">Repeat-Y</option>
-                    <option class="Mason" value="repeat" title="Repeat the image across both directions">Repeat</option>
-                </select> <label class="setText">Background Image Repeating</label>
+            <div class="settingsContainer">
+                <select id="repeating" class="settings">
+                    <option value="no-repeat" title="Don't repeat the image">No-Repeat</option>
+                    <option value="repeat-x" title="Repeat the image across the width">Repeat-X</option>
+                    <option value="repeat-y" title="Repeat the image across the height">Repeat-Y</option>
+                    <option value="repeat" title="Repeat the image across both directions">Repeat</option>
+                </select>
+                <label class="setText" for="repeating">Image Repeating</label>
             </div>
         </details>
-        <details open>
+        <details data-section="data">
             <summary class="setText">Schedule Data</summary>
-            <div class="settingsContainer" tabindex="-1">
-                <select id="custom-schedule-sheet" class="settings">
+            <div class="settingsContainer">
+                <select id="database-source" class="settings">
+                    <option value="local">Local</option>
+                    <option value="global">Global</option>
+                </select>
+                <label class="setText" for="database-source">Schedule Data Source</label>
+            </div>
+            <div class="settingsContainer">
+                <div class="file-input-control">
+                    <input id="custom-schedule-file" type="file" accept=".csv,.tsv,text/csv" class="settings" multiple>
+                    <label class="file-input-button" for="custom-schedule-file">Choose CSV Files</label>
+                    <button type="button" class="clear-file-button" data-clear-file="custom-schedule-file" aria-label="Clear all uploaded CSV files" title="Clear all uploaded CSV files" hidden>X</button>
+                    <span class="file-input-name" data-empty-file-text="No Schedule CSV Selected">No Schedule CSV Selected</span>
+                </div>
+                <span id="schedule-upload-status" class="file-upload-status" role="status" aria-live="polite" hidden></span>
+            </div>
+            <ul id="uploaded-csvs" hidden></ul>
+            <div class="settingsContainer">
+                <select id="custom-schedule-sheet" class="settings" aria-label="CSV type to download">
                     <option value="mainSchedule">Main Schedule</option>
                     <option value="countdown">Countdown</option>
                     <option value="specialScheduleDays">Special Days</option>
                     <option value="periodText">Period Text</option>
                     <option value="settingTranslations">Spanish Translations</option>
                 </select>
-                <label class="setText">CSV type to download</label>
+                <button type="button" id="download-schedule-csv">Download CSV</button>
             </div>
-            <div class="settingsContainer" tabindex="-1">
-                <button type="button" id="download-schedule-csv">Download CSV Data</button>
-            </div>
-            <div class="settingsContainer" tabindex="-1">
+            <div class="settingsContainer">
                 <a class="tutorial-button" href="CSV_Upload_Tutorial.html" target="_blank" rel="noopener">Open CSV Tutorial</a>
             </div>
-            <div class="settingsContainer" tabindex="-1">
-                <div class="file-input-control">
-                    <input id="custom-schedule-file" type="file" accept=".csv,text/csv" class="settings" multiple>
-                    <label class="file-input-button" for="custom-schedule-file">Choose CSV Files</label>
-                    <button type="button" class="clear-file-button" data-clear-file="custom-schedule-file" aria-label="Clear selected schedule file" title="Clear selected schedule file" hidden>X</button>
-                    <span class="file-input-name" data-empty-file-text="No Schedule CSV Selected">No Schedule CSV Selected</span>
-                    <span id="schedule-upload-status" class="file-upload-status" role="status" aria-live="polite" hidden></span>
-                </div>
-            </div>
         </details>
-        <details open>
+        <details data-section="general">
             <summary class="setText">General</summary>
-            <div tabindex="-1" class="settingsContainer">
-                <input tabindex="-1" type="checkbox" id="span" value="false"><label class="setText">Use Spanish</label>
+            <div class="settingsContainer">
+                <input type="checkbox" id="span">
+                <label class="setText" for="span">Use Spanish</label>
             </div>
-            <div tabindex="-1" class="settingsContainer">
-                <button tabindex="-1" type="button" id="reset-settings">Reset Settings</button>
+            <div class="settingsContainer">
+                <button type="button" id="save-backup">Save Backup</button>
+                <button type="button" id="load-backup">Load Backup</button>
+            </div>
+            <div class="settingsContainer">
+                <button type="button" id="reset-settings">Reset Settings</button>
             </div>
         </details>
+        <p id="settings-no-results" hidden>No settings found</p>
     </div>
     <div class="navbar" id="navbarspace"></div>
         <div class="navbar" id="navbar">
@@ -289,6 +358,11 @@
             <path d="M0 0h24v24H0z" fill="none"></path>
             <path id="sunrays" d="M20 15.31L23.31 12 20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z" style="transition-duration: 350ms;"></path>
         </svg>
+    </div>
+    <div id="navbar-resize"></div>
+    <div id="timer-box" hidden>
+        <button type="button" id="timer-pop-out" title="Open Timer in Its Own Window" aria-label="Open Timer in Its Own Window">⧉</button>
+        <button type="button" id="timer-put-back">X</button>
     </div>
     <button type="button" id="todo-widget" aria-label="To Do List" aria-expanded="false" aria-controls="todo-panel" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v2H3zm4 0h14v2H7zm-4 6h2v2H3zm4 0h14v2H7zm-4 6h2v2H3zm4 0h14v2H7z"/></svg>
@@ -302,6 +376,7 @@
                 <button type="button" id="todo-view-week" aria-pressed="false">Week</button>
                 <button type="button" id="todo-view-month" aria-pressed="false">Month</button>
             </div>
+            <button type="button" id="split-flip" hidden>⇄</button>
             <button type="button" id="todo-close" aria-label="Close">X</button>
         </div>
         <form id="todo-form">
@@ -320,6 +395,9 @@
         <div class="todo-nav" id="todo-nav" hidden>
             <button type="button" id="todo-nav-prev" aria-label="Previous">&lt;</button>
             <span id="todo-nav-title"></span>
+            <button type="button" id="todo-reset-sizes" aria-label="Reset Table Sizes" hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
             <button type="button" id="todo-nav-next" aria-label="Next">&gt;</button>
         </div>
         <div id="todo-month" hidden>
@@ -328,7 +406,13 @@
         </div>
         <div id="todo-list"></div>
         <p id="todo-empty">Nothing to do</p>
-        <button type="button" id="todo-clear-done">Clear Done</button>
+        <p id="todo-message" role="status" hidden></p>
+        <div class="todo-footer">
+            <button type="button" id="todo-export">Export CSV</button>
+            <button type="button" id="todo-import">Import CSV</button>
+            <input type="file" id="todo-import-file" accept=".csv,text/csv" tabindex="-1" hidden>
+            <button type="button" id="todo-clear-done">Clear Done</button>
+        </div>
     </div>
     <div id="sub-console"></div>
     <div id="content">

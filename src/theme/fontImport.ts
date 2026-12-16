@@ -1,6 +1,8 @@
 /* The import button in the navbar: add .ttf fonts (saved in localStorage) or .cst themes. */
 import { byId } from "../core/dom.ts";
+import { restoreBackup } from "../data/backup.ts";
 import { showPrompt } from "../schedule/prompt.ts";
+import { showNotice } from "../ui/notice.ts";
 import { importCst } from "./cst.ts";
 
 const importedFontsStyle = byId<HTMLStyleElement>("imported-fonts");
@@ -54,7 +56,7 @@ function celebrate(): void {
 	animate();
 }
 
-async function importFiles(files: File[]): Promise<void> {
+export async function importFiles(files: File[]): Promise<void> {
 	try {
 		const fonts: { name: string; dataUrl: string }[] = [];
 		for (const file of files) {
@@ -73,9 +75,11 @@ async function importFiles(files: File[]): Promise<void> {
 		}
 		localStorage.setItem("imported-fonts", importedFontsStyle.textContent ?? "");
 		localStorage.setItem("font-names", names.join(","));
+		byId("clear-fonts").hidden = false;
 		celebrate();
 	} catch (error) {
 		console.error("Font import failed:", error);
+		showNotice("The import failed:", (error as Error).message);
 	}
 }
 
@@ -98,14 +102,17 @@ export function initFontImport(): void {
 	const picker = document.createElement("input");
 	picker.type = "file";
 	picker.multiple = true;
-	picker.accept = ".ttf,.cst";
+	picker.accept = ".ttf,.cst,.json";
 	picker.hidden = true;
 	document.body.appendChild(picker);
 	picker.addEventListener("change", () => {
-		void importFiles(Array.from(picker.files ?? []));
+		const files = Array.from(picker.files ?? []);
+		const backup = files.find(file => /\.json$/i.test(file.name));
+		void (backup ? restoreBackup(backup) : importFiles(files));
 		picker.value = "";
 	});
 
-	byId("import").addEventListener("click", () => picker.click());
+	for (const id of ["import", "load-theme"]) byId(id).addEventListener("click", () => picker.click());
+	byId("clear-fonts").hidden = savedFontNames().length === 0;
 	byId("clear-fonts").addEventListener("click", clearFonts);
 }

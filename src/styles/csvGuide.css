@@ -1,0 +1,201 @@
+/* CSV_Upload_Tutorial.html. Same colors and font as the schedule's default look. */
+@font-face {
+    font-family: "Rubik";
+    src: url("/fonts/Rubik-VariableFont_wght.ttf") format("truetype");
+    font-weight: 300 900;
+}
+* {
+    box-sizing: border-box;
+}
+:root {
+    color-scheme: dark;
+    --line: #5c6d81;
+    --field: #30343b;
+    --link: #b8cbe0;
+    --bad: #ff9d8a;
+}
+body {
+    margin: 0;
+    background: #202124;
+    color: #ffffff;
+    font: 16px/1.55 "Rubik", sans-serif;
+}
+nav {
+    background: #5c6d81;
+    border-bottom: 4px solid #778693;
+    padding: 14px 20px;
+}
+nav a {
+    color: #ffffff;
+}
+main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+}
+h1, h2, h3 {
+    font-weight: 500;
+    line-height: 1.2;
+}
+h1 {
+    margin: 0 0 8px;
+    font-size: 2.1rem;
+}
+h2 {
+    margin: 44px 0 12px;
+    font-size: 1.45rem;
+}
+h3 {
+    margin: 32px 0 4px;
+    font-size: 1.1rem;
+}
+p, ul, ol {
+    max-width: 70ch;
+    margin: 0 0 12px;
+}
+ul, ol {
+    padding-left: 22px;
+}
+li {
+    margin-bottom: 5px;
+}
+b {
+    font-weight: 500;
+}
+a {
+    color: var(--link);
+}
+code, pre {
+    font-family: Consolas, Menlo, monospace;
+    font-size: 0.875rem;
+}
+code {
+    color: var(--link);
+}
+pre {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+}
+.small {
+    font-size: 0.875rem;
+    color: #c3cad2;
+}
+:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 1px;
+}
+
+/* ---------- CSV maker ---------- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+button, select, input {
+    font: inherit;
+    color: inherit;
+}
+.toolbar button, .toolbar select {
+    min-height: 38px;
+    padding: 6px 12px;
+    background: var(--field);
+    border: 1px solid #778693;
+    border-radius: 4px;
+}
+button {
+    cursor: pointer;
+}
+.toolbar button:hover {
+    border-color: var(--link);
+}
+.toolbar .main-button {
+    background: #5c6d81;
+}
+#maker-status {
+    min-height: 1.55em;
+    margin: 0;
+    font-size: 0.875rem;
+    color: #c3cad2;
+}
+.table-scroll {
+    max-height: 60vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+}
+#maker-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9rem;
+}
+#maker-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 7px 8px;
+    background: #3b4551;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+}
+#maker-table td {
+    padding: 0;
+    border-top: 1px solid #3b4551;
+    border-left: 1px solid #3b4551;
+}
+#maker-table td:first-child {
+    border-left: 0;
+}
+#maker-table .row-number {
+    padding: 0 8px;
+    color: #c3cad2;
+    text-align: right;
+}
+#maker-table input, #maker-table select {
+    display: block;
+    width: 100%;
+    height: 34px;
+    padding: 4px 8px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+#maker-table select option {
+    background: var(--field);
+}
+#maker-table :is(input, select):focus {
+    background: var(--field);
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+}
+#maker-table [aria-invalid="true"] {
+    box-shadow: inset 0 -2px var(--bad);
+    color: var(--bad);
+}
+#maker-table td button {
+    width: 34px;
+    height: 34px;
+    background: none;
+    border: 0;
+    color: #c3cad2;
+}
+#maker-table td button:hover {
+    color: var(--bad);
+}
+#maker-problems {
+    color: var(--bad);
+    font-size: 0.9rem;
+}
+@media (max-width: 600px) {
+    main {
+        padding: 20px 14px 48px;
+    }
+    /* iOS zooms in on fields with smaller text than this. */
+    #maker-table {
+        font-size: 16px;
+    }
+}

@@ -1,12 +1,15 @@
 /*
- * The settings menu, countdown box, and to-do list can be moved and resized like windows
+ * The settings menu, timer box, countdown box, and to-do list can be moved and resized like windows
  * (see windowControls.ts).
  */
 import { byId } from "../core/dom.ts";
+import { onLanguageChange, isSpanish, translate } from "./i18n.ts";
+import { navbarInsets } from "./navbar.ts";
 import { resizeAllDropdowns, updateFileInputLayout } from "./settingsLayout.ts";
-import { makeWindow } from "./windowControls.ts";
+import { labelResetButtons, makeWindow, resetAllWindows, setWindowsLocked } from "./windowControls.ts";
 
-const MOBILE = window.matchMedia("(max-width: 768px)");
+const LOCK_KEY = "lockBoxes";
+export const MOBILE = window.matchMedia("(max-width: 768px)");
 const PANEL_GAP = 12; // px between the to-do button and its panel
 
 /**
@@ -46,12 +49,23 @@ export function initWindows(): void {
 		storageKey: "settingsWindow",
 		minWidth: 280,
 		minHeight: 220,
+		// Never over the navbar: that would cover the gear that closes the menu.
+		insets: navbarInsets,
 		isDragHandle: target => target === settingsMenu || target.classList.contains("window-grip"),
 		isDisabled: () => MOBILE.matches,
+		addResetButton: button => settingsMenu.querySelector(".window-grip")!.append(button),
 		onChange: () => {
 			resizeAllDropdowns();
 			updateFileInputLayout();
 		}
+	});
+
+	// Timer box: grab it anywhere.
+	makeWindow(byId("timer-box"), {
+		storageKey: "timerWindow",
+		minWidth: 160,
+		minHeight: 90,
+		isDragHandle: target => target.closest("button") === null
 	});
 
 	// Countdown box: grab it anywhere. It stays square.
@@ -73,7 +87,13 @@ export function initWindows(): void {
 		minHeight: 40,
 		keepSquare: true,
 		isDragHandle: () => true,
-		onChange: placePanel
+		// A button can't go inside another button, so this one sits over the to-do button's corner.
+		addResetButton: button => todoWidget.after(button),
+		onChange: () => {
+			const reset = todoWidget.nextElementSibling as HTMLElement;
+			for (const name of ["--win-x", "--win-y"]) reset.style.setProperty(name, todoWidget.style.getPropertyValue(name));
+			placePanel();
+		}
 	});
 
 	// To-do list panel: move it by its title bar, resize from any edge. Desktop only.
@@ -83,9 +103,26 @@ export function initWindows(): void {
 		minHeight: 200,
 		isDragHandle: target => target.closest(".todo-header") !== null && target.closest("button") === null,
 		isDisabled: () => MOBILE.matches,
+		addResetButton: button => byId("todo-close").before(button),
 		onChange: placePanel
 	});
 
 	// The button can't be measured while it's hidden, so place the panel again right before it opens.
 	todoWidget.addEventListener("click", placePanel);
+
+	const lock = byId<HTMLInputElement>("lock-boxes");
+	lock.checked = localStorage.getItem(LOCK_KEY) === "true";
+	setWindowsLocked(lock.checked);
+	lock.addEventListener("change", () => {
+		localStorage.setItem(LOCK_KEY, String(lock.checked));
+		setWindowsLocked(lock.checked);
+	});
+
+	byId("reset-windows").addEventListener("click", resetAllWindows);
+	const label = () => {
+		const english = "Reset position and size";
+		labelResetButtons(isSpanish() ? translate(english) : english);
+	};
+	label();
+	onLanguageChange(label);
 }

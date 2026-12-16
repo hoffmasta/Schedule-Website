@@ -24,7 +24,7 @@ export interface SpecialDays {
 	schedules: Record<string, DaySchedule>;
 	dayTypes: Record<string, string>;
 	dayTypesSpanish: Record<string, string>;
-	/** Dates marked "Normal" that keep the regular schedule. */
+	/** Dates marked "Normal" that keep the regular schedule. Dates with their own periods are never in here. */
 	normalDates: Record<string, true>;
 }
 
@@ -311,6 +311,11 @@ export function parseSpecialDays(
 			special.schedules[key] ??= {};
 			special.schedules[key][period] = time;
 		}
+	}
+
+	// A day's own periods win over a "Normal" row, so the regular schedule never replaces them.
+	for (const key of Object.keys(special.normalDates)) {
+		if (Object.keys(special.schedules[key] ?? {}).length > 0) delete special.normalDates[key];
 	}
 
 	if (customDay?.date && customDay.name) {

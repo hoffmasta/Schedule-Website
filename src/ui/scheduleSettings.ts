@@ -1,10 +1,13 @@
 /* Settings for the schedule data: campus/grade, week, custom special day, CSV upload/download. */
 import { byId, maybeId } from "../core/dom.ts";
 import { customCsvKey, customCsvNameKey } from "../data/source.ts";
-import { SHEETS, isSheetKey, type SheetKey, type SheetTexts } from "../data/sheets.ts";
-import { detectUploadedCsvType, uploadedCsvLooksValid } from "../data/uploadDetection.ts";
+import { SHEETS, SHEET_KEYS, isSheetKey, type SheetKey, type SheetTexts } from "../data/sheets.ts";
+import { detectUploadedCsvType, missingColumns } from "../data/uploadDetection.ts";
 import { collectScheduleSelections, getSelectableWeekKeys, type MainSchedule } from "../schedule/model.ts";
-import { updateFileInputNames, updateSettingsLanguage } from "./i18n.ts";
+import { isSpanish, onLanguageChange, translate, updateFileInputNames, updateSettingsLanguage } from "./i18n.ts";
+import { showNotice } from "./notice.ts";
+import { importTodoCsv } from "./todo.ts";
+import { todoFromCsv } from "./todoCsv.ts";
 import { clearBackgroundImage, setBackgroundImageStatus } from "../theme/appearance.ts";
 
 export function getScheduleSelection(): string {
@@ -119,48 +122,104 @@ function downloadCsv(sheets: SheetTexts): void {
 	URL.revokeObjectURL(url);
 }
 
-/** Upload one or more CSVs; each is matched to a data type by its name or header row. */
-async function handleUpload(input: HTMLInputElement): Promise<void> {
-	const files = Array.from(input.files ?? []);
-	if (!files.length) return;
+const sheetNames: Record<SheetKey, string> = {
+	mainSchedule: "Main Schedule",
+	countdown: "Countdown",
+	specialScheduleDays: "Special Days",
+	periodText: "Period Text",
+	settingTranslations: "Spanish Translations"
+};
+
+/**
+ * Upload one or more CSVs. Each is matched to a data type by its name or header row, and to-do list CSVs are
+ * added to the list. Either every file is used or none are. Returns the problem, or "" if it worked.
+ */
+export async function uploadCsvFiles(files: File[]): Promise<string> {
+	const todoCsvs: string[] = [];
 	const accepted: { key: SheetKey; file: File; text: string }[] = [];
 	const seen = new Set<SheetKey>();
 
 	for (const file of files) {
-		if (!/\.csv$/i.test(file.name)) {
-			showScheduleDataStatus("Upload issue: choose only CSV files.");
-			return;
-		}
+		if (!/\.(csv|tsv)$/i.test(file.name)) return "Upload issue: choose only CSV files.";
 		let text: string;
 		try {
 			text = await file.text();
 		} catch {
-			showScheduleDataStatus(`Upload issue: ${file.name} could not be read. No files were uploaded.`);
-			return;
+			return `Upload issue: ${file.name} could not be read. No files were uploaded.`;
 		}
 		const detected = detectUploadedCsvType(text, file.name);
-		const key = files.length === 1 ? detected || selectedSheetKey() : detected;
-		if (!key || !uploadedCsvLooksValid(text, key)) {
-			showScheduleDataStatus(`Upload issue: ${file.name} does not match a supported CSV type. No files were uploaded.`);
-			return;
+		if (!detected && todoFromCsv(text)) {
+			todoCsvs.push(text);
+			continue;
 		}
-		if (seen.has(key)) {
-			showScheduleDataStatus(`Upload issue: more than one ${key} CSV was selected. Choose one file per type.`);
-			return;
+		const matchesSelected = files.length === 1 && missingColumns(text, selectedSheetKey()).length === 0;
+		const key = detected || (matchesSelected ? selectedSheetKey() : "");
+		if (!key) {
+			return `Upload issue: ${file.name} does not match a supported CSV type. Download an example to see the columns it needs. No files were uploaded.`;
 		}
+		const missing = missingColumns(text, key);
+		if (missing.length) {
+			return `Upload issue: ${file.name} looks like ${sheetNames[key]} data but is missing: ${missing.join(", ")}. No files were uploaded.`;
+		}
+		if (seen.has(key)) return `Upload issue: more than one ${sheetNames[key]} CSV was selected. Choose one file per type.`;
 		seen.add(key);
 		accepted.push({ key, file, text });
 	}
 
-	for (const { key, file, text } of accepted) {
-		localStorage.setItem(customCsvKey(key), text);
-		localStorage.setItem(customCsvNameKey(key), file.name);
+	const storageKeys = accepted.flatMap(({ key }) => [customCsvKey(key), customCsvNameKey(key)]);
+	const before = storageKeys.map(key => [key, localStorage.getItem(key)] as const);
+	try {
+		for (const { key, file, text } of accepted) {
+			localStorage.setItem(customCsvKey(key), text);
+			localStorage.setItem(customCsvNameKey(key), file.name);
+		}
+	} catch (error) {
+		console.error(error);
+		for (const key of storageKeys) localStorage.removeItem(key);
+		for (const [key, value] of before) if (value !== null) localStorage.setItem(key, value);
+		return "Upload issue: this browser's storage is full. No files were uploaded.";
 	}
-	window.location.reload();
+	todoCsvs.forEach(importTodoCsv);
+	if (todoCsvs.length) showNotice("Tasks added to the to-do list.");
+	if (accepted.length) window.location.reload();
+	return "";
+}
+
+async function handleUpload(input: HTMLInputElement): Promise<void> {
+	const files = Array.from(input.files ?? []);
+	if (!files.length) return;
+	showScheduleDataStatus(await uploadCsvFiles(files));
+	input.value = ""; // so the same file can be picked again after fixing it
+	updateFileInputNames();
+	updateClearButton(input);
+}
+
+/** The uploaded CSVs in use, each with a button that goes back to the normal data for just that type. */
+function showUploadedCsvs(): void {
+	const list = byId("uploaded-csvs");
+	const uploaded = SHEET_KEYS.filter(key => localStorage.getItem(customCsvKey(key)));
+	list.replaceChildren(...uploaded.map(key => {
+		const item = document.createElement("li");
+		const name = document.createElement("span");
+		const type = isSpanish() ? translate(sheetNames[key]) : sheetNames[key];
+		name.textContent = `${type}: ${localStorage.getItem(customCsvNameKey(key)) ?? "CSV"}`;
+		const remove = document.createElement("button");
+		remove.type = "button";
+		remove.textContent = "X";
+		remove.title = isSpanish() ? translate("Remove") : "Remove";
+		remove.setAttribute("aria-label", `${remove.title}: ${name.textContent}`);
+		remove.addEventListener("click", () => {
+			localStorage.removeItem(customCsvKey(key));
+			localStorage.removeItem(customCsvNameKey(key));
+			window.location.reload();
+		});
+		item.append(name, remove);
+		return item;
+	}));
+	list.hidden = uploaded.length === 0;
 }
 
 function hasSavedFile(input: HTMLInputElement): boolean {
-	if (input.id === "bg-img") return Boolean(localStorage.getItem("bgImage"));
 	const displayedName = input.closest(".file-input-control")?.querySelector<HTMLElement>(".file-input-name")?.dataset.fileName;
 	return Boolean(displayedName) || Object.keys(localStorage).some(key => key.startsWith("customScheduleFileName_"));
 }
@@ -171,13 +230,9 @@ function updateClearButton(input: HTMLInputElement): void {
 }
 
 export function initScheduleData(sheets: SheetTexts): void {
-	const fileInputs = document.querySelectorAll<HTMLInputElement>("#settingsMenu input[type='file']");
-	fileInputs.forEach(input => {
-		updateClearButton(input);
-		input.addEventListener("change", () => updateClearButton(input));
-	});
-
 	const uploadInput = byId<HTMLInputElement>("custom-schedule-file");
+	updateClearButton(uploadInput); // the background image's button is handled in appearance.ts
+	uploadInput.addEventListener("change", () => updateClearButton(uploadInput));
 	byId("custom-schedule-sheet").addEventListener("change", () => {
 		updateFileInputNames();
 		updateClearButton(uploadInput);
@@ -206,6 +261,8 @@ export function initScheduleData(sheets: SheetTexts): void {
 
 	uploadInput.addEventListener("change", () => void handleUpload(uploadInput));
 	byId("download-schedule-csv").addEventListener("click", () => downloadCsv(sheets));
+	showUploadedCsvs();
+	onLanguageChange(showUploadedCsvs);
 }
 
 /** Hover text for every setting, in the current language. */
