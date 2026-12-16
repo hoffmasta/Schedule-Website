@@ -49,8 +49,8 @@ body {
     width: min(440px, 36vw);
     height: min(72vh, 640px);
     position: absolute;
-    right: 0;
-    top: 10%;
+    right: 12px;
+    top: 76px;
     z-index: 4;
     filter: none;
     opacity: 0;
@@ -75,6 +75,71 @@ body {
     pointer-events: auto;
     transform: translateX(0);
     transition: transform 400ms cubic-bezier(0.42, 0, 0.27, 1.02), opacity 220ms ease, visibility 0ms linear 0ms;
+}
+/* ---------- Movable / resizable windows (placement comes from windowControls.ts) ---------- */
+.win-dragging {
+    transition: none !important;
+}
+.window-grip {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    height: 18px;
+    margin: -12px -12px 2px;
+    background: inherit;
+    cursor: move;
+    touch-action: none;
+}
+.window-grip::before {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin: 7px auto 0;
+    border-radius: 2px;
+    background: #778693;
+}
+.window-grip:hover::before {
+    background: #b8cbe0;
+}
+@media (min-width: 769px) {
+    #settingsMenu.win-placed {
+        position: fixed;
+        left: var(--win-x);
+        top: var(--win-y);
+        right: auto;
+        width: var(--win-w);
+        height: var(--win-h);
+    }
+}
+@media (max-width: 768px) {
+    .window-grip {
+        display: none;
+    }
+}
+#count-down {
+    touch-action: none;
+    cursor: move;
+}
+#count-down.win-placed {
+    position: fixed;
+    left: var(--win-x);
+    top: var(--win-y);
+    bottom: auto;
+    margin: 0;
+    width: var(--win-w);
+    max-width: none;
+    container-type: inline-size;
+}
+/* Once the countdown is resized, its text grows and shrinks with the box. */
+#count-down.win-placed #count-text {
+    font-size: clamp(0.5rem, 11cqw, 5rem) !important;
+}
+#count-down.win-placed #count-text.compact {
+    font-size: clamp(0.45rem, 7.4cqw, 3.4rem) !important;
+}
+#count-down.win-placed #count-text.very-compact {
+    font-size: clamp(0.4rem, 6cqw, 2.8rem) !important;
 }
 #settingsMenu::-webkit-scrollbar {
     width: 8px;
@@ -326,7 +391,7 @@ details[open] summary::after {
 #navbar-opacity::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to right, #0086ba 0 var(--range-progress), #d0d0d0 var(--range-progress) 100%);
+    background: linear-gradient(to right, #5c6d81 0 var(--range-progress), #d0d0d0 var(--range-progress) 100%);
 }
 #navbar-opacity::-webkit-slider-thumb {
     appearance: none;
@@ -335,23 +400,26 @@ details[open] summary::after {
     margin-top: -3px;
     border: 0;
     border-radius: 50%;
-    background: #0086ba;
+    background: #5c6d81;
 }
 #navbar-opacity::-moz-range-track {
     height: 6px;
     border: 0;
     border-radius: 3px;
-    background: linear-gradient(to right, #0086ba 0 var(--range-progress), #d0d0d0 var(--range-progress) 100%);
+    background: linear-gradient(to right, #5c6d81 0 var(--range-progress), #d0d0d0 var(--range-progress) 100%);
 }
 #navbar-opacity::-moz-range-thumb {
     width: 12px;
     height: 12px;
     border: 0;
     border-radius: 50%;
-    background: #0086ba;
+    background: #5c6d81;
 }
-#span {
-    accent-color: #ff7945;
+/* Settings checkboxes: slate blue like the slider. Skip the global input invert so the color shows as-is. */
+#todo-enabled, #todo-weekends, #span {
+    filter: none;
+    color-scheme: dark;
+    accent-color: #5c6d81;
 }
 #teachers {
     text-align: center;
@@ -857,13 +925,13 @@ div#text > .icecream:nth-child(3) {
     min-height: 0;
     max-width: calc(100vw - 20px);
     height: auto;
-    background-color: rgb(0, 134, 186);
+    background-color: #5c6d81;
     z-index: 999;
     left: 0;
     bottom: 0;
     border-radius: 8%;
     border-style: solid;
-    border-color: rgb(40, 10, 108);
+    border-color: #2f424e;
     border-width: 3px;
     padding: 8px 12px;
     box-sizing: border-box;
@@ -928,4 +996,614 @@ body.language-change #settingsMenu .file-input-name {
 }
 #count-text.very-compact {
     font-size: 85% !important;
+}
+/* ---------- To-do list (colors come from --todo-* set in appearance.ts) ---------- */
+.todo-setting[hidden],
+#todo-widget[hidden],
+#todo-panel[hidden],
+#todo-empty[hidden],
+#todo-clear-done[hidden] {
+    display: none !important;
+}
+#todo-widget {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0 10px 10px 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 56px;
+    height: 56px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--todo-text, #ffffff);
+    background-color: var(--todo-bg, #5c6d81);
+    border: 3px solid var(--todo-border, #2f424e);
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+}
+#todo-widget:hover,
+#todo-widget:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
+    outline: none;
+}
+#todo-widget svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+}
+#todo-count:empty {
+    display: none;
+}
+#todo-panel {
+    position: absolute;
+    right: 10px;
+    bottom: 78px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(340px, calc(100vw - 20px));
+    max-height: min(calc(100vh - 100px), 640px);
+    padding: 12px;
+    color: var(--todo-text, #ffffff);
+    background-color: var(--todo-bg, #5c6d81);
+    border: 3px solid var(--todo-border, #2f424e);
+    border-radius: 14px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transform-origin: bottom right;
+    transition: transform 220ms cubic-bezier(0.42, 0, 0.27, 1.02), opacity 180ms ease;
+}
+#todo-panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.todo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+#todo-title {
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+#todo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.todo-form-row {
+    display: flex;
+    gap: 6px;
+}
+#todo-panel input[type="text"],
+#todo-panel input[type="date"],
+#todo-panel select,
+#todo-panel button {
+    font: inherit;
+    filter: none;
+    color: #ffffff;
+    background: #30343b;
+    border: 1px solid #778693;
+    border-radius: 4px;
+    padding: 5px 7px;
+}
+#todo-panel input[type="text"],
+#todo-panel input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    user-select: text;
+}
+#todo-panel input[type="date"] {
+    color-scheme: dark;
+}
+#todo-panel input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.85;
+    cursor: pointer;
+}
+#todo-panel input[type="text"]::placeholder {
+    color: #c8d0da;
+}
+#todo-panel button {
+    cursor: pointer;
+}
+#todo-panel button:hover,
+#todo-panel input[type="text"]:focus,
+#todo-panel input[type="date"]:focus {
+    border-color: #b8cbe0;
+    outline: 2px solid rgba(184, 203, 224, 0.25);
+}
+#todo-close,
+.todo-remove {
+    width: 28px;
+    padding: 4px 0 !important;
+    font-weight: bold !important;
+    line-height: 1;
+}
+#todo-list {
+    min-height: 0;
+    padding: 0 2px 0 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #778693 transparent;
+}
+#todo-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.todo-group h3 {
+    margin: 8px 0 2px;
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.75;
+}
+.todo-group:first-child h3 {
+    margin-top: 0;
+}
+.todo-group-overdue h3 {
+    color: #ff6b6b;
+    opacity: 1;
+}
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.todo-due {
+    flex: 0 0 auto;
+    font-size: 0.8em;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+.todo-item.overdue .todo-due {
+    color: #ff6b6b;
+    opacity: 1;
+    font-weight: 600;
+}
+/* View toggle (List / Month) */
+.todo-view-toggle {
+    display: flex;
+    margin-left: auto;
+    margin-right: 8px;
+}
+#todo-panel .todo-view-toggle button {
+    padding: 3px 8px;
+    font-size: 0.85em;
+}
+#todo-panel .todo-view-toggle button:first-child {
+    border-radius: 4px 0 0 4px;
+}
+#todo-panel .todo-view-toggle button:last-child {
+    border-radius: 0 4px 4px 0;
+    border-left: none;
+}
+#todo-panel .todo-view-toggle button[aria-pressed="true"] {
+    color: var(--todo-accent-text, #000000);
+    background: var(--todo-accent, #b8cbe0);
+    border-color: var(--todo-accent, #b8cbe0);
+}
+/* Month calendar */
+#todo-panel .todo-view-toggle button:not(:first-child):not(:last-child) {
+    border-radius: 0;
+    border-left: none;
+}
+#todo-month[hidden],
+#todo-nav[hidden] {
+    display: none !important;
+}
+#todo-month {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+/* Previous / next for the week and month views */
+.todo-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+#todo-nav-title {
+    font-weight: 600;
+    text-transform: capitalize;
+}
+#todo-nav-prev,
+#todo-nav-next {
+    width: 28px;
+    padding: 3px 0 !important;
+    font-weight: bold !important;
+}
+#todo-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.todo-weekday {
+    text-align: center;
+    font-size: 0.75em;
+    font-weight: 600;
+    opacity: 0.7;
+}
+#todo-panel .todo-day {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    font-size: 0.85em;
+    color: inherit;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border: 1px solid transparent;
+}
+#todo-panel .todo-day.other-month {
+    opacity: 0.4;
+}
+#todo-panel .todo-day.no-school {
+    background: transparent;
+    text-decoration: line-through;
+    opacity: 0.55;
+}
+#todo-panel .todo-day.special {
+    border-style: dashed;
+    border-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+#todo-panel .todo-day.today {
+    border: 2px solid currentColor;
+    font-weight: 700;
+}
+#todo-panel .todo-day.selected {
+    color: #ffffff;
+    background: #30343b;
+    border-color: #b8cbe0;
+}
+.todo-dot {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    min-width: 8px;
+    height: 8px;
+    padding: 0 2px;
+    font-size: 0.6rem;
+    line-height: 8px;
+    border-radius: 4px;
+    color: var(--todo-accent-text, #000000);
+    background: var(--todo-accent, #b8cbe0);
+}
+.todo-dot:not(:empty) {
+    height: 12px;
+    line-height: 12px;
+    border-radius: 6px;
+}
+.todo-day.has-overdue .todo-dot {
+    background: #e5484d;
+}
+#todo-day-title {
+    font-size: 0.85em;
+    font-weight: 600;
+    opacity: 0.85;
+}
+/* Widget badge turns red when something is overdue */
+#todo-widget.overdue #todo-count {
+    padding: 0 6px;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #e5484d;
+}
+.todo-item:last-child {
+    border-bottom: none;
+}
+.todo-item label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+}
+.todo-item input[type="checkbox"] {
+    filter: none;
+    flex: 0 0 auto;
+    accent-color: var(--todo-accent, #b8cbe0);
+    cursor: pointer;
+}
+.todo-item span {
+    overflow-wrap: anywhere;
+    transition: opacity 150ms ease;
+}
+.todo-item.done span {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+#todo-empty {
+    margin: 4px 0;
+    text-align: center;
+    opacity: 0.75;
+}
+#todo-clear-done {
+    align-self: flex-end;
+}
+#todo-form[hidden] {
+    display: none !important;
+}
+#todo-panel select {
+    flex: 0 1 auto;
+    max-width: 50%;
+    cursor: pointer;
+}
+/* Week view: a table of classes x days; click a cell to add a task for that class on that day */
+#todo-panel.wide {
+    width: min(920px, calc(100vw - 20px));
+}
+#todo-list.week {
+    overflow: auto;
+}
+.todo-week-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 0.82em;
+}
+.todo-week-table th,
+.todo-week-table td {
+    padding: 4px;
+    vertical-align: top;
+    border-right: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.todo-week-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    font-weight: 600;
+    text-align: center;
+    background: var(--todo-bg, #5c6d81);
+    border-bottom: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.todo-week-table thead th:first-child {
+    width: 96px;
+}
+.todo-week-table tbody th {
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.todo-week-table th.today {
+    color: var(--todo-accent-text, #000000);
+    background: var(--todo-accent, #b8cbe0);
+    border-radius: 6px 6px 0 0;
+}
+.todo-week-table th.no-school {
+    opacity: 0.6;
+}
+.todo-week-note {
+    font-size: 0.85em;
+    font-weight: normal;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.todo-week-table td {
+    height: 44px;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+.todo-week-table td.today {
+    background: color-mix(in srgb, var(--todo-accent, #b8cbe0) 16%, transparent);
+}
+.todo-week-table td:not(.disabled):hover,
+.todo-week-table td:focus-visible {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    outline: none;
+}
+/* A faint "+" in empty cells you can add to */
+.todo-week-table td:not(.disabled):not(:has(.todo-item, .todo-cell-input)):hover::after {
+    content: "+";
+    display: block;
+    text-align: center;
+    font-weight: 700;
+    opacity: 0.6;
+}
+.todo-week-table td.disabled {
+    cursor: default;
+    background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, currentColor 6%, transparent) 6px 12px);
+}
+.todo-row-outside th,
+.todo-row-outside td {
+    border-top: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.todo-cell-time {
+    font-size: 0.85em;
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.todo-item.compact {
+    gap: 4px;
+    padding: 2px 0;
+    border-bottom: none;
+}
+.todo-item.compact label {
+    gap: 4px;
+    align-items: flex-start;
+}
+.todo-item.compact input[type="checkbox"] {
+    width: 12px;
+    height: 12px;
+    margin: 2px 0 0;
+}
+#todo-panel .todo-item.compact .todo-remove {
+    width: 18px;
+    padding: 0 !important;
+    font-size: 0.8em;
+    visibility: hidden;
+}
+.todo-item.compact:hover .todo-remove,
+.todo-item.compact:focus-within .todo-remove {
+    visibility: visible;
+}
+#todo-panel .todo-cell-input {
+    width: 100%;
+    padding: 3px 4px;
+    font-size: 1em;
+}
+/* ---------- To-do button and panel as movable / resizable windows (windows.ts) ---------- */
+#todo-widget {
+    touch-action: none;
+}
+#todo-widget.win-placed {
+    position: fixed;
+    left: var(--win-x);
+    top: var(--win-y);
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    /* Everything scales with the button's height (it starts at 56px). */
+    height: var(--win-h);
+    min-width: var(--win-h);
+    padding: 0 calc(var(--win-h) * 0.21);
+    gap: calc(var(--win-h) * 0.1);
+    font-size: calc(var(--win-h) * 0.34);
+    border-radius: calc(var(--win-h) * 0.25);
+}
+#todo-widget.win-placed svg {
+    width: calc(var(--win-h) * 0.46);
+    height: calc(var(--win-h) * 0.46);
+}
+#todo-widget.win-dragging,
+#todo-widget.win-dragging:hover {
+    transform: none;
+}
+#todo-panel .todo-header {
+    cursor: move;
+    touch-action: none;
+}
+#todo-panel .todo-header button {
+    cursor: pointer;
+}
+/* The button was moved but the panel wasn't: open the panel next to the button. */
+#todo-panel.near-widget {
+    position: fixed;
+    left: var(--near-left, auto);
+    right: var(--near-right, auto);
+    top: var(--near-top, auto);
+    bottom: var(--near-bottom, auto);
+    max-height: min(var(--near-max-h), 640px);
+    transform-origin: var(--near-origin);
+}
+@media (min-width: 769px) {
+    #todo-panel.win-placed {
+        position: fixed;
+        left: var(--win-x);
+        top: var(--win-y);
+        right: auto;
+        bottom: auto;
+        width: var(--win-w);
+        height: var(--win-h);
+        max-height: none;
+    }
+}
+@media (max-width: 768px) {
+    #todo-panel .todo-header {
+        cursor: auto;
+    }
+}
+/* A moved/resized to-do panel: the list fills the panel, and the week table fills the list. */
+#todo-panel.win-placed #todo-list {
+    flex: 1 1 auto;
+}
+#todo-panel.win-placed #todo-list.week .todo-week-table {
+    height: 100%;
+}
+/* Extra height goes to the class rows; the day headings keep their size. */
+.todo-week-table thead tr {
+    height: 0;
+}
+/* Week view in a narrow panel: the same table with one day column (todo.ts switches to it). */
+.todo-week-table.one-day {
+    min-width: 0;
+}
+.todo-week-table.one-day thead th:first-child {
+    width: 84px;
+}
+/* Month view in a moved/resized panel: the calendar shrinks to fit the panel's height instead of
+   keeping square days that spill out the bottom. The selected day's tasks get a share below it. */
+#todo-month {
+    min-height: 0;
+}
+#todo-panel.win-placed {
+    overflow-y: auto; /* last resort if the panel is shorter than its form + a small calendar */
+}
+#todo-panel.win-placed #todo-month {
+    flex: 3 1 0;
+    min-height: 120px;
+}
+#todo-panel.win-placed #todo-month-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(0, 1fr);
+}
+#todo-panel.win-placed .todo-day {
+    aspect-ratio: auto;
+    min-height: 0;
+}
+#todo-panel.win-placed #todo-month:not([hidden]) ~ #todo-list {
+    flex: 1 1 0;
+}
+#todo-panel.win-placed #todo-month:not([hidden]) ~ #todo-list:not(:has(li)) {
+    flex: 0 0 auto;
+}
+/* ---------- To-do panel at small sizes (mostly List view) ---------- */
+#todo-panel {
+    container: todo-panel / inline-size;
+}
+/* Let the form's boxes shrink instead of running past the panel's edge. */
+#todo-panel .todo-form-row > * {
+    min-width: 0;
+}
+@container todo-panel (max-width: 330px) {
+    /* Title on its own line, with the List/Week/Month buttons and X below it. */
+    .todo-header {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+    #todo-title {
+        flex: 1 0 100%;
+    }
+    /* A task's class/date label moves under its text so the text keeps its room. */
+    .todo-item:not(.compact) {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+    .todo-item:not(.compact) .todo-due {
+        order: 1;
+        flex: 1 0 100%;
+        padding-left: 26px;
+        white-space: normal;
+    }
+}
+/* A short panel keeps some room for the list; the panel scrolls if it can't fit everything. */
+#todo-panel.win-placed #todo-month[hidden] ~ #todo-list:not(.week) {
+    min-height: 90px;
 }

@@ -4,13 +4,7 @@ The Google Sheet must contain these tabs:
 - `CountDownToDate`
 - `SpecialScheduleDays`
 
-The selection is saved in the browser. The default is set in `Scripts/googleSheets.js`:
-
-```js
-window.databaseSource = "local";
-```
-
-Use `"local"` or `"google"` there when needed.
+The selection is saved in the browser. The default is set in `getDataSource()` in `src/data/source.ts`, which uses `"local"` unless the browser has saved `"google"`.
 
 ## Apps Script setup
 
@@ -23,8 +17,9 @@ Use `"local"` or `"google"` there when needed.
    ```
 
 4. Deploy it as a web app, executing as **Me**, with access for **Anyone with the link**.
-5. Put the web app URL in `Scripts/googleSheets.js`:
+5. Put the web app URL in `src/data/source.ts`:
 
-   ```js
-   endpoint: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec'
+   ```ts
+   const GOOGLE_ENDPOINT =
+   	"https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
    ```

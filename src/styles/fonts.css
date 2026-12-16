@@ -1,12 +1,12 @@
 @font-face {
     font-family: "Rubik";
-    src: url('../fonts/Rubik-Italic-VariableFont_wght.ttf') format('truetype');
+    src: url('/fonts/Rubik-Italic-VariableFont_wght.ttf') format('truetype');
     font-style: italic;
 }
 
 @font-face {
     font-family: "Rubik";
-    src: url('../fonts/Rubik-VariableFont_wght.ttf') format('truetype');
+    src: url('/fonts/Rubik-VariableFont_wght.ttf') format('truetype');
     font-weight: normal;
 }
 /*
@@ -34,112 +34,112 @@
 */
 @font-face {
     font-family: "Bebas Neue";
-    src: url('../fonts/BebasNeue-Regular.ttf') format('truetype');
+    src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
 }
 @font-face {
     font-family: "Default";
-    src: url('../fonts/BebasNeue-Regular.ttf') format('truetype');
+    src: url('/fonts/BebasNeue-Regular.ttf') format('truetype');
 }
 @font-face {
     font-family: "Hylian";
-    src: url('../fonts/ZeldaGlyphs-v2-Deco.ttf') format('truetype');
+    src: url('/fonts/ZeldaGlyphs-v2-Deco.ttf') format('truetype');
 }
 @font-face {
     font-family: "Mason";
-    src: url('../fonts/IBMPlexMono-SemiBold.ttf')
+    src: url('/fonts/IBMPlexMono-SemiBold.ttf')
 }
 @font-face {
     font-family: "Kirby";
-    src: url('../fonts/kirby-classic.ttf')
+    src: url('/fonts/kirby-classic.ttf')
 }
 @font-face {
     font-family: "Minecraft";
-    src: url('../fonts/MinecraftRegular-Bmg3.otf')
+    src: url('/fonts/MinecraftRegular-Bmg3.otf')
 }
 @font-face {
     font-family: "Unknown";
-    src: url('../fonts/Unown.ttf')
+    src: url('/fonts/Unown.ttf')
 }
 @font-face {
     font-family: "Enchanting";
-    src: url('../fonts/minecraft-enchantment.ttf')
+    src: url('/fonts/minecraft-enchantment.ttf')
 }
 @font-face {
     font-family: "Gameboy";
-    src: url('../fonts/PokemonGb-RAeo.ttf')
+    src: url('/fonts/PokemonGb-RAeo.ttf')
 }
 @font-face {
     font-family: "LOTR";
-    src: url("../fonts/Aelfa-mlam.ttf")
+    src: url("/fonts/Aelfa-mlam.ttf")
 }
 @font-face {
     font-family: "Demon";
-    src: url('../fonts/BloodCrow-GdXg.ttf');
+    src: url('/fonts/BloodCrow-GdXg.ttf');
 }
 @font-face {
     font-family: "OnePiece";
-    src: url('../fonts/OnePiece-zAqL.ttf');
+    src: url('/fonts/OnePiece-zAqL.ttf');
 }
 @font-face {
     font-family: "Apple";
-    src: url("../fonts/apple.woff");
+    src: url("/fonts/apple.woff");
 }
 @font-face {
     font-family: "CookieMonster";
-    src: url("../fonts/Blacktinbox-oGoA.ttf");
+    src: url("/fonts/Blacktinbox-oGoA.ttf");
 }
 
 @font-face {
     font-family: "BlackOps";
-    src: url("../fonts/BlackOps.ttf");
+    src: url("/fonts/BlackOps.ttf");
 }
 @font-face {
     font-family: "Sankofa";
-    src: url("../fonts/SankofaDisplay-Regular.ttf");
+    src: url("/fonts/SankofaDisplay-Regular.ttf");
 }
 @font-face {
     font-family: "Knight";
-    src: url("../fonts/KnightFont.ttf");
+    src: url("/fonts/KnightFont.ttf");
 }
 @font-face {
     font-family: "Google";
-    src: url("../fonts/GoogleFont.ttf");
+    src: url("/fonts/GoogleFont.ttf");
 }
 @font-face {
     font-family: "SilkScreen";
-    src: url("../fonts/Silkscreen-Regular.ttf");
+    src: url("/fonts/Silkscreen-Regular.ttf");
 }
 @font-face {
     font-family: "Micro5";
-    src: url("../fonts/Micro5-Regular.ttf");
+    src: url("/fonts/Micro5-Regular.ttf");
 }
 @font-face {
     font-family: "Monoton";
-    src: url("../fonts/Monoton.ttf");
+    src: url("/fonts/Monoton.ttf");
 }
 @font-face {
     font-family: 'Circular';
-    src: url("../fonts/FlowCircular-Regular.ttf");
+    src: url("/fonts/FlowCircular-Regular.ttf");
 }
 @font-face {
     font-family: 'Wingding';
-    src: url("../fonts/wingding.ttf");
+    src: url("/fonts/wingding.ttf");
 }
 @font-face {
     font-family: "Navy";
-    src: url("../fonts/BabelStoneMaritime.ttf");
+    src: url("/fonts/BabelStoneMaritime.ttf");
 }
 @font-face {
     font-family: 'Christmas';
-    src: url('../fonts/MerryChristmasColorRegular-ELxn.ttf');
+    src: url('/fonts/MerryChristmasColorRegular-ELxn.ttf');
 }
 @font-face {
     font-family: 'Knee';
-    src: url('../fonts/VinaSans-Regular.ttf');
+    src: url('/fonts/VinaSans-Regular.ttf');
 }
 @font-face {
     font-family: "Borton";
-    src: url('../fonts/TimesNewRoman.ttf');
+    src: url('/fonts/TimesNewRoman.ttf');
 }
 /*
 @font-face {
