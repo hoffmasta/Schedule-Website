@@ -455,7 +455,14 @@ function minuteTime(num) {
 
 function periodText(inp) {
     const periodMap = spanish.checked ? periodTextSpanishMap : periodTextMap;
-    return periodMap[String(inp).trim().toUpperCase()] || (spanish.checked ? `${inp}º periodo` : inp + "th period");
+    // "7 + Spanish 3" is period 7 plus a note: "7th period and Spanish 3".
+    const period = String(inp).trim();
+    const match = period.match(/^(\d+)\s*\+\s*(.+)$/);
+    const code = match ? match[1] : period;
+    // Unknown numbers get a generic name; other names (like "Make Up Exams") are shown as written.
+    const fallback = /^\d+$/.test(code) ? (spanish.checked ? `${code}º periodo` : `${code}th period`) : code;
+    const label = periodMap[code.toUpperCase()] || fallback;
+    return match ? `${label} ${spanish.checked ? "y" : "and"} ${match[2].trim()}` : label;
 }
 
 function toggleStyle() {

@@ -735,6 +735,11 @@ function loadSpecialSchedules() {
 		}
 	}
 
+	// A day's own periods win over a "Normal" row, so the regular schedule never replaces them.
+	for (const dateKey of Object.keys(normalScheduleDates)) {
+		if (Object.keys(schedules[dateKey] || {}).length > 0) delete normalScheduleDates[dateKey];
+	}
+
 	const customDate = localStorage.getItem("customSpecialDayDate");
 	const customName = localStorage.getItem("customSpecialDayName");
 	if (customDate && customName) {
