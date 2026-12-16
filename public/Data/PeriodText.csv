@@ -1,18 +1,18 @@
 Code,Text, Text in Spanish 
-C,Chapel,
-D,D-Groups,
-WH,Warrior Hour,
-L,Lunch,
-ZH,Check In,
-H,H-Hour,
-1,1st period,
-2,2nd period,
-3,3rd period,
-4,4th period,
-5,5th period,
-6,6th period,
-7,7th period,
-8,8th period,
-R,Recess,
-A,Awards,
-SEC,Spiritual Emphasis Chapel,
+C,Chapel,Capilla
+D,D-Groups,Grupos D
+WH,Warrior Hour,Hora Warrior
+L,Lunch,Almuerzo
+ZH,Check In,Registro
+H,H-Hour,Hora H
+1,1st period,1er periodo
+2,2nd period,2º periodo
+3,3rd period,3er periodo
+4,4th period,4º periodo
+5,5th period,5º periodo
+6,6th period,6º periodo
+7,7th period,7º periodo
+8,8th period,8º periodo
+R,Recess,Recreo
+A,Awards,Premios
+SEC,Spiritual Emphasis Chapel,Capilla de Énfasis Espiritual

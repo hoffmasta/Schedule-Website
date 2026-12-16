@@ -1505,7 +1505,7 @@ export function setTodoInSplitScreen(value: boolean): void {
 	if (value === inSplitScreen) return;
 	inSplitScreen = value;
 	labelCloseButton();
-	setEnabled(value || localStorage.getItem(ENABLED_KEY) === "true");
+	setEnabled(value || localStorage.getItem(ENABLED_KEY) !== "false");
 	setOpen(value);
 }
 
@@ -1528,7 +1528,7 @@ function step(direction: 1 | -1): void {
 export function initTodo(scheduleCalendar: ScheduleCalendar, periodTextMaps: PeriodTextMaps): void {
 	calendar = scheduleCalendar;
 	periodText = periodTextMaps;
-	setEnabled(localStorage.getItem(ENABLED_KEY) === "true");
+	setEnabled(localStorage.getItem(ENABLED_KEY) !== "false");
 	checkbox.addEventListener("change", () => {
 		localStorage.setItem(ENABLED_KEY, String(checkbox.checked));
 		setEnabled(checkbox.checked);

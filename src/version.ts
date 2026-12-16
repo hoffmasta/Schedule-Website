@@ -1,7 +1,7 @@
 // Whenever changes to betterDict are made and the version is updated,
 // the below version must match exactly.
 
-export const version = "1.7";
+export const version = "2.0.0";
 /*-----------------------------------
 
   __
