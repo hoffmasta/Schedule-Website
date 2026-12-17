@@ -6,7 +6,6 @@
  */
 (function () {
 	var KEY = "experimentalVersion";
-	var BACKUP_KEY = "experimentalBackupSaved";
 	var isDev = /\/dev\/(index\.html)?$/.test(location.pathname);
 	var params = new URLSearchParams(location.search);
 
@@ -25,22 +24,8 @@
 		location.replace("dev/" + location.search + location.hash);
 	}
 
-	function say(english, spanish) {
-		alert(read("useSpanish") === "true" ? spanish : english);
-	}
-
-	/** Download everything saved here, in the format "Load Backup" reads (see src/data/backup.ts). */
-	function downloadBackup() {
-		var data = {};
-		for (var i = 0; i < localStorage.length; i++) {
-			var key = localStorage.key(i);
-			data[key] = localStorage.getItem(key);
-		}
-		var text = JSON.stringify({ app: "schedule-website-backup", version: 1, savedAt: new Date().toISOString(), data: data });
-		var link = document.createElement("a");
-		link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-		link.download = "schedule-backup-before-experimental.json";
-		link.click();
+	function inLanguage(english, spanish) {
+		return read("useSpanish") === "true" ? spanish : english;
 	}
 
 	/** The deploy puts version.txt in /dev/ only when the dev build worked. */
@@ -58,20 +43,22 @@
 		try {
 			if (!await devIsAvailable()) {
 				checkbox.checked = false;
-				say("The experimental version isn't available right now.", "La versión experimental no está disponible en este momento.");
+				alert(inLanguage("The experimental version isn't available right now.", "La versión experimental no está disponible en este momento."));
 				return;
 			}
-			if (!read(BACKUP_KEY)) {
-				downloadBackup();
-				localStorage.setItem(BACKUP_KEY, "true");
-				await new Promise(function (done) { setTimeout(done, 1000); }); // let the download start
+			if (!confirm(inLanguage(
+				"Switch to the experimental version? It may have bugs, and it uses the same saved settings and to-do list as the main version, so a bug could change or erase them.",
+				"¿Cambiar a la versión experimental? Puede tener errores y usa la misma configuración y lista de tareas guardadas que la versión principal, así que un error podría cambiarlas o borrarlas."
+			))) {
+				checkbox.checked = false;
+				return;
 			}
 			localStorage.setItem(KEY, "true");
 			location.href = "dev/";
 		} catch (e) {
 			console.error(e);
 			checkbox.checked = false;
-			say("Couldn't switch versions.", "No se pudo cambiar de versión.");
+			alert(inLanguage("Couldn't switch versions.", "No se pudo cambiar de versión."));
 		} finally {
 			checkbox.disabled = false;
 		}

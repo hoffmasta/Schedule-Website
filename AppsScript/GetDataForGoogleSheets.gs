@@ -1,5 +1,5 @@
 const CONFIG = {
-  spreadsheetId: 'AKfycbzhRFptdhnM4Md7YUKr5qcl--uy8J9FlvzCfvH0T2neGYhuB_Z85IvNvxay-LhanEG84g',
+  spreadsheetId: '1JUq2G2e-rjdwA85gee-Tkzxo6Wd-0J3kh1gL3onf7Vg',
   sheetNames: [
     'MainSchedule',
     'CountDownToDate',
