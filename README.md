@@ -17,7 +17,7 @@ npm run verify     # quick check of the rotating-week schedule logic
 Pushing to `main` or `dev` runs `.github/workflows/pages.yml`, which publishes `main` at the site's normal address and `dev` in `/dev/`.
 If `dev` fails to build, `main` is still published.
 
-The "Experimental Version" checkbox (Settings > General) on `main` opens `dev`, and the "Experiment Off" checkbox on `dev` goes back. Both share the same saved settings, so a warning asks before switching to `dev`.
+The "Experimental Version" checkbox (Settings > General) switches between them: check it on `main` to open `dev`, uncheck it on `dev` to go back. Both share the same saved settings, so a warning asks before switching to `dev`.
 If `dev` is broken, open the site with `?stable` at the end of the address to go back to `main`.
 
 ### Testing a specific time
