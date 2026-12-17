@@ -364,7 +364,7 @@ export const SETTING_KEYS = [
 	"scheduleWeekOffset", "countdownSelection", "countdownMode", "customCountdownDate", "customCountdownLabel",
 	"manualTextColor", "navbarOpacity", "countdownTextColor", "manualCountdownTextColor", "countdownBackgroundColor",
 	"todoEnabled", "todoShowWeekends", "todoTextColor", "manualTodoTextColor", "todoBackgroundColor",
-	"todoAccentColor", "todoWeekLayout", "settingsWindow", "countdownWindow", "todoWidgetWindow", "todoPanelWindow",
+	"todoAccentColor", "todoWeekLayout", "settingsWindow", "countdownWindow", "todoWidgetWindow", "todoPanelWindow", "todoFullScreen",
 	"timerBoxEnabled", "timerWindow", "splitScreen", "navbarSize", "navbarSide", "lockBoxes", "musicVolume", "openSettings"
 ];
 

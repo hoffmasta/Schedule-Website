@@ -1,5 +1,6 @@
 /*
  * The optional to-do list: a small widget in the bottom-right corner that opens a panel.
+ * The panel fills the page next to the navbar, or is a small movable box (the button in its header switches).
  * Tasks can have a due date. The panel shows them as a grouped list (Overdue, Today, ...), a week, or a month.
  * The week view is a table of the main classes (numbered periods) by day, from the main schedule and special days.
  * Days with a different set or order of periods (like finals) get their own column of period names.
@@ -12,7 +13,7 @@ import {
 } from "../schedule/model.ts";
 import { isSpanish } from "./i18n.ts";
 import { todoFromCsv, todoToCsv } from "./todoCsv.ts";
-import { areWindowsLocked, onWindowLockChange } from "./windowControls.ts";
+import { areWindowsLocked, onWindowLockChange, setWindowArea } from "./windowControls.ts";
 
 /** Counts down to when the task is due, or for a set number of minutes once started. */
 type TaskTimer =
@@ -77,6 +78,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKENDS_KEY = "todoShowWeekends";
 const checkbox = byId<HTMLInputElement>("todo-enabled");
 const weekendsCheckbox = byId<HTMLInputElement>("todo-weekends");
+const FULL_SCREEN_KEY = "todoFullScreen";
 /** Whether the week table has Saturday and Sunday columns (off unless turned on). */
 let showWeekends = localStorage.getItem(WEEKENDS_KEY) === "true";
 const widget = byId<HTMLButtonElement>("todo-widget");
@@ -88,6 +90,7 @@ const viewButtons: Record<View, HTMLButtonElement> = {
 	week: byId<HTMLButtonElement>("todo-view-week"),
 	month: byId<HTMLButtonElement>("todo-view-month")
 };
+const fullScreenButton = byId<HTMLButtonElement>("todo-full-screen");
 const closeButton = byId<HTMLButtonElement>("todo-close");
 const form = byId<HTMLFormElement>("todo-form");
 const input = byId<HTMLInputElement>("todo-input");
@@ -153,6 +156,8 @@ const text = {
 	],
 	clearDone: ["Clear Done", "Borrar completadas"],
 	close: ["Close", "Cerrar"],
+	fullScreen: ["Full screen", "Pantalla completa"],
+	exitFullScreen: ["Exit full screen", "Salir de pantalla completa"],
 	closeSplit: ["Close split screen", "Cerrar pantalla dividida"],
 	dragToSplit: ["Drag to a side of the screen for split screen", "Arrastra a un lado de la pantalla para dividirla"],
 	remove: ["Remove", "Eliminar"],
@@ -496,6 +501,8 @@ let isOpen = false;
 /** In the split screen the panel stays open until its X is clicked, and the button that opens it is hidden. */
 let inSplitScreen = false;
 let leaveSplitScreen = () => {};
+/** Whether the panel fills the page when it's open (on unless turned off). The split screen overrides it. */
+let fullScreen = localStorage.getItem(FULL_SCREEN_KEY) !== "false";
 let view: View = loadView();
 let shownMonth = new Date(today().getFullYear(), today().getMonth(), 1);
 let shownWeek = mondayOf(today());
@@ -1432,6 +1439,7 @@ export function refreshTodoText(): void {
 	importButton.textContent = t("importCsv");
 	showMessage(saveFailed ? t("saveFailed") : "");
 	labelCloseButton();
+	labelFullScreenButton();
 	render();
 }
 
@@ -1444,6 +1452,11 @@ function labelDragging(): void {
 function labelCloseButton(): void {
 	closeButton.title = t(inSplitScreen ? "closeSplit" : "close");
 	closeButton.setAttribute("aria-label", closeButton.title);
+}
+
+function labelFullScreenButton(): void {
+	fullScreenButton.title = t(fullScreen ? "exitFullScreen" : "fullScreen");
+	fullScreenButton.setAttribute("aria-label", fullScreenButton.title);
 }
 
 /** Options for a class picker: General, each class, Outside School. */
@@ -1501,12 +1514,25 @@ function setEnabled(enabled: boolean): void {
 	if (!enabled && isOpen) setOpen(false);
 }
 
+function updateFullScreen(): void {
+	panel.classList.toggle("full-screen", fullScreen && !inSplitScreen);
+	fullScreenButton.hidden = inSplitScreen;
+	labelFullScreenButton();
+	if (inSplitScreen) return; // splitScreen.ts places the panel
+	// Holds the panel so it can't be resized; the CSS for .full-screen does the actual placing.
+	setWindowArea(panel, fullScreen ? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight } : null);
+}
+
 export function setTodoInSplitScreen(value: boolean): void {
-	if (value === inSplitScreen) return;
+	const changed = value !== inSplitScreen;
 	inSplitScreen = value;
+	updateFullScreen();
+	if (!changed) return;
 	labelCloseButton();
 	setEnabled(value || localStorage.getItem(ENABLED_KEY) !== "false");
 	setOpen(value);
+	// Skip the closing animation, which would flash the panel at its full-screen size.
+	if (!value) panel.hidden = true;
 }
 
 /** Run `listener` when the to-do list is closed while in the split screen, or turned off in the settings. */
@@ -1543,6 +1569,12 @@ export function initTodo(scheduleCalendar: ScheduleCalendar, periodTextMaps: Per
 
 	widget.addEventListener("click", () => setOpen(!isOpen));
 	closeButton.addEventListener("click", () => (inSplitScreen ? leaveSplitScreen() : setOpen(false)));
+	fullScreenButton.addEventListener("click", () => {
+		fullScreen = !fullScreen;
+		localStorage.setItem(FULL_SCREEN_KEY, String(fullScreen));
+		updateFullScreen();
+	});
+	updateFullScreen();
 	for (const [name, button] of Object.entries(viewButtons)) button.addEventListener("click", () => setView(name as View));
 	navPrev.addEventListener("click", () => step(-1));
 	navNext.addEventListener("click", () => step(1));
@@ -1621,11 +1653,11 @@ export function initTodo(scheduleCalendar: ScheduleCalendar, periodTextMaps: Per
 		resetSizesButton.hidden = !hasWeekLayout();
 	});
 
-	// Close when clicking somewhere else or pressing Escape.
+	// Close when clicking somewhere else (unless it's full screen, so the settings can be used) or pressing Escape.
 	document.addEventListener("click", event => {
 		const target = event.target as Element;
 		// Re-rendered rows/days are no longer in the page, so check isConnected before treating them as "outside".
-		if (!isOpen || inSplitScreen || !target.isConnected || panel.contains(target) || widget.contains(target)) return;
+		if (!isOpen || inSplitScreen || fullScreen || !target.isConnected || panel.contains(target) || widget.contains(target)) return;
 		setOpen(false);
 	});
 	document.addEventListener("keydown", event => {

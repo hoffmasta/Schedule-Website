@@ -27,6 +27,8 @@ const fallbackTranslations: Record<string, string> = {
 	"Presets": "Preajustes",
 	"Clear Saved Fonts": "Borrar fuentes guardadas",
 	"Use Spanish": "Usar español",
+	"Experimental Version": "Versión experimental",
+	"Experiment Off": "Desactivar experimento",
 	"To Do List": "Lista de tareas",
 	"Show To Do List": "Mostrar lista de tareas",
 	"Show Weekends in Week View": "Mostrar fines de semana en la vista semanal",

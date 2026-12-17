@@ -8,6 +8,7 @@
     <link id="customFont" href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
     <style id="customFontCSS"></style>
     <style id="imported-fonts"></style>
+    <script src="experiment.js"></script>
     <script>
         // Paint the saved background color immediately and hide the page until main.ts has
         // applied styles + settings, so reloads don't flash white or unstyled content.
@@ -341,6 +342,14 @@
                 <label class="setText" for="span">Use Spanish</label>
             </div>
             <div class="settingsContainer">
+                <input type="checkbox" id="experimental-version">
+                <label class="setText" for="experimental-version">Experimental Version</label>
+            </div>
+            <div class="settingsContainer" hidden>
+                <input type="checkbox" id="experiment-off">
+                <label class="setText" for="experiment-off">Experiment Off</label>
+            </div>
+            <div class="settingsContainer">
                 <button type="button" id="save-backup">Save Backup</button>
                 <button type="button" id="load-backup">Load Backup</button>
             </div>
@@ -378,6 +387,9 @@
                 <button type="button" id="todo-view-month" aria-pressed="false">Month</button>
             </div>
             <button type="button" id="split-flip" hidden>⇄</button>
+            <button type="button" id="todo-full-screen">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="expand" d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/><path class="shrink" d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6"/></svg>
+            </button>
             <button type="button" id="todo-close" aria-label="Close">X</button>
         </div>
         <form id="todo-form">

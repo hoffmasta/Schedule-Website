@@ -2343,3 +2343,49 @@ body.language-change #settingsMenu .file-input-name {
 #todo-panel.win-placed #todo-month[hidden] ~ #todo-list:not(.week) {
     min-height: 90px;
 }
+/* ---------- Full-screen to-do list: fills the page next to the navbar ---------- */
+#todo-panel.full-screen {
+    position: fixed;
+    inset: var(--nav-top) var(--nav-right) var(--nav-bottom) var(--nav-left);
+    width: auto;
+    height: auto;
+    max-height: none;
+    padding: 16px 20px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transform-origin: center;
+}
+/* The list and month stay a readable width in the middle; the week table uses all the room. */
+#todo-panel.full-screen:not(.wide) {
+    padding-inline: max(20px, calc((100vw - var(--nav-left) - var(--nav-right) - 900px) / 2));
+}
+@media (max-width: 768px) {
+    #todo-panel.full-screen,
+    #todo-panel.full-screen:not(.wide) {
+        padding: 12px;
+    }
+}
+#todo-panel #todo-full-screen {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    margin-right: 6px;
+    padding: 4px 0;
+}
+#todo-panel #todo-full-screen[hidden],
+#todo-panel.full-screen #todo-full-screen .expand,
+#todo-panel:not(.full-screen) #todo-full-screen .shrink {
+    display: none;
+}
+#todo-full-screen {
+    align-self: stretch;
+}
+/* The moved to-do button's reset button would show through the page. */
+body:has(#todo-panel.full-screen.open) #todo-widget + .window-reset {
+    display: none;
+}
+/* Dragging the title to a side still makes a split screen, so show the outline over the page. */
+body:has(#todo-panel.full-screen.win-dragging) #snap-guide {
+    z-index: 1001;
+}
