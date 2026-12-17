@@ -1,8 +1,9 @@
-name: Deploy static site to GitHub Pages
+name: Deploy site to GitHub Pages
 
+# Publishes main at the site root and dev in /dev/ (the "Experimental Version" checkbox).
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "dev"]
   workflow_dispatch:
 
 permissions:
@@ -21,14 +22,57 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - name: Checkout dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: dev
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build main
+        run: |
+          mkdir site
+          if [ -f main/package.json ]; then
+            (cd main && npm ci && npm run build)
+            cp -r main/dist/. site/
+          else
+            # The older main is plain HTML with nothing to build.
+            rm -rf main/.git main/.github
+            cp -r main/. site/
+          fi
+      # A broken dev must never stop main from being published.
+      - name: Build dev
+        id: dev
+        continue-on-error: true
+        working-directory: dev
+        run: npm ci && npm run build
+      - name: Add dev to the site
+        run: |
+          rm -rf site/dev
+          mkdir site/dev
+          if [ "${{ steps.dev.outcome }}" = "success" ]; then
+            cp -r dev/dist/. site/dev/
+            echo dev > site/dev/version.txt
+          else
+            echo "::warning::dev failed to build, so only main was published."
+            # Send anyone using the experimental version back to main.
+            echo '<!DOCTYPE html><meta charset="utf-8"><script>location.replace("../?stable")</script><a href="../?stable">Open the main version</a>' > site/dev/index.html
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

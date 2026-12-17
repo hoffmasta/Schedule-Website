@@ -9,6 +9,7 @@
     <link id="customFont" href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
     <style id="customFontCSS"></style>
     <style id="imported-fonts"></style>
+    <script src="experiment.js"></script>
 <body class="dark" style="transition-duration: 350ms;">
     <div id="count-down" style="display: none;">
         <p id="count-text">0:00:00 until the year is over</p>
@@ -173,6 +174,10 @@
             </div>
             <div tabindex="-1" class="settingsContainer">
                 <input tabindex="-1" type="checkbox" id="span" value="false"><label class="setText">Use Spanish</label>
+            </div>
+            <div class="settingsContainer">
+                <input type="checkbox" id="experimental-version">
+                <label class="setText" for="experimental-version">Experimental Version</label>
             </div>
             <div tabindex="-1" class="settingsContainer">
                 <input tabindex="-1" id="navbar-opacity" type="range" min="0" step=".01" max="1" value="1" onfocus="updateNbOp(this)" onblur="cancelUpdateNbOp()" onchange="saveNavbarOpacity(this)"><label class="setText">Navbar Opacity</label>
