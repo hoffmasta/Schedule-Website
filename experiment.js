@@ -1,6 +1,6 @@
 /*
- * "Experimental Version" checkbox (main) and "Experiment Off" checkbox (dev): switch between the main site and the
- * dev branch's build in /dev/.
+ * "Experimental Version" checkbox: switches between the main site and the dev branch's build in /dev/.
+ * It's checked on dev and unchecked on main.
  * Plain JavaScript with no imports, so the same file works on both versions even if the rest of the site breaks.
  * Opening the site with ?stable turns the experiment off and goes back to the main version.
  */
@@ -65,25 +65,14 @@
 	}
 
 	document.addEventListener("DOMContentLoaded", function () {
-		// Main shows "Experimental Version"; dev shows "Experiment Off" instead.
-		var on = document.getElementById("experimental-version");
-		var off = document.getElementById("experiment-off");
-		if (on) {
-			on.parentElement.hidden = isDev;
-			on.addEventListener("change", function () {
-				if (on.checked) void turnOn(on);
-			});
-		}
-		if (off) {
-			off.parentElement.hidden = !isDev;
-			off.addEventListener("change", function () {
-				if (off.checked) location.href = "../?stable";
-			});
-		}
+		var checkbox = document.getElementById("experimental-version");
+		if (!checkbox) return;
+		checkbox.checked = isDev;
 		// The browser can bring back an old checkbox state with the Back button.
-		window.addEventListener("pageshow", function () {
-			if (on) on.checked = false;
-			if (off) off.checked = false;
+		window.addEventListener("pageshow", function () { checkbox.checked = isDev; });
+		checkbox.addEventListener("change", function () {
+			if (checkbox.checked && !isDev) void turnOn(checkbox);
+			else if (!checkbox.checked && isDev) location.href = "../?stable";
 		});
 	});
 })();
